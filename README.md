@@ -120,6 +120,8 @@ Wellread also:
 
 It builds the app and opens http://localhost:4173 in your browser. Press `Ctrl`+`C` in the terminal to stop it. Next time, you only need `npm start`.
 
+No PDF at hand? Choose **Explorar biblioteca de demonstração** on the first screen. It opens six public-domain books in a separate library, and leaving it does not change yours.
+
 > [!IMPORTANT]
 > The browser stores your library for this exact address. If you clear the site data or change the port, the library will look empty. [Make backups](docs/privacy.md#backups).
 

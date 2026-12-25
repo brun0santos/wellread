@@ -60,6 +60,7 @@ Files marked "no DOM" hold only calculations, and most are covered by unit tests
 
 | File | Role |
 | --- | --- |
+| `src/place.js`, `src/demo.js` | Which library the page is in, the reader's or the demo; the demo books and their notes |
 | `src/db.js` | Records, texts, notes and history in IndexedDB, with versions (`STEPS`) and the barrier for private sessions |
 | `src/vault.js`, `src/vault.worker.js`, `src/bytes.js` | The PDFs: checked writes to OPFS, the IndexedDB fallback, linked files, duplicates and leftovers |
 | `src/backup.js`, `src/zip.js` | Backup and restore in an ordinary ZIP, without loading the PDFs into memory |
@@ -87,6 +88,8 @@ The symbol is also written in `index.html`, for the opening screen. A test fails
 - **Preferences in localStorage.** The theme must be read before the first paint, and IndexedDB is asynchronous. Backups include the preferences.
 - **Order of writes.** Importing writes the file first and then its records, in a single transaction. Removing does the opposite. An interruption leaves at most a loose file, which `tidyUp` collects. A Web Lock stops one tab from collecting what another is writing.
 - **Restoring a backup.** `safe.js` rebuilds each record from a list of known fields, so a new stored field must be added there. A PDF is accepted only if its fingerprint is the book's id. The text comes in with `format: 0`: it is never shown, and only helps to find the notes again when the book opens and its text is extracted.
+- **Demo library.** `?demo` in the address selects another set of databases, folder and preferences (`src/place.js`), so a demo page cannot reach the reader's books. `src/demo.js` downloads the books in `public/demo` on demand and imports them like any other PDF. They are not in the offline copy of the app. See [Demo books](#demo-books).
+- **First book.** A single PDF added to an empty library goes to the shelf. Later ones open directly in the reader.
 - **PDF passwords.** `main.js` keeps them in memory. They reach the record only if the reader asks to remember them; `locked` marks the book as protected.
 - **Identity.** A book's id is the first 12 bytes of the SHA-256 of its content. The file name does not matter.
 - **Bookmarks.** They live in `notes`, with `kind: 'mark'` and one id per book and page. Older ones (`docs.marks`) are converted when the book opens.
@@ -113,3 +116,18 @@ The rest is downloaded with three.js only when the room is used: `engine.js` (bo
 - **Automatic quality.** It starts at balanced or at the level saved on the last visit. It drops if motion stutters, and moves to high on the next visit if the graphics card has room to spare.
 - **Without WebGL**, or if the graphics card fails, the gallery takes over and the reader's choice stays saved.
 - **Security policy.** The room needs no exception. No file, script or texture comes from outside.
+
+## Demo books
+
+`node scripts/make-demo.mjs` rebuilds the PDFs in `public/demo` (2.8 MB). It needs Chrome and an internet connection.
+
+| Book | Author | Edition | Source text |
+| --- | --- | --- | --- |
+| Dom Casmurro | Machado de Assis (1839–1908) | 1899 | [55752](https://www.gutenberg.org/ebooks/55752) |
+| O Alienista | Machado de Assis (1839–1908) | 1882 | [57001](https://www.gutenberg.org/ebooks/57001) |
+| O Mandarim | Eça de Queirós (1845–1900) | 1880 | [16384](https://www.gutenberg.org/ebooks/16384) |
+| Cinco Minutos | José de Alencar (1829–1877) | 1894 | [44540](https://www.gutenberg.org/ebooks/44540) |
+| Livro de Mágoas | Florbela Espanca (1894–1930) | 1919 | [17610](https://www.gutenberg.org/ebooks/17610) |
+| Clepsidra | Camilo Pessanha (1867–1926) | 1920 | [22330](https://www.gutenberg.org/ebooks/22330) |
+
+Every author died more than 70 years ago and every edition is from before 1931, so the works are in the public domain in Brazil, Portugal and the United States. The texts keep the spelling of those editions. The covers and the layout were made for this project and follow its MIT licence. The embedded typeface, Literata, uses the SIL Open Font License.

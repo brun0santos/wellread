@@ -11,6 +11,8 @@ Wellread is a static site. The host only delivers the app's own files. It never 
 | Appearance and library preferences | localStorage |
 | The app itself, for offline use | Service worker cache, which never holds your documents |
 
+The demo library uses its own databases, folder and preferences, all prefixed with `wellread-demo-`. It never opens yours. Its example books are part of the app and are downloaded only when you enter it. Leaving it deletes everything done there.
+
 There is no sync between devices. **Clearing your browser data can delete the library.** Browsers may also free space on their own. Wellread asks for persistent storage, but the browser decides.
 
 Each address has its own library. A different domain or port starts empty.
