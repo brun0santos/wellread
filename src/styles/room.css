@@ -1,0 +1,77 @@
+/* A sala imersiva: a cena ocupa a tela toda e as palavras pousam nela, sem caixas. */
+.library[data-view='room']:not(.bare) .resume { display: none; }
+.library[data-view='room']:not(.bare) { color: var(--text); background: var(--bg); }
+.library[data-view='room'] .above { background: none; border-color: transparent; }
+.library[data-view='room'] .above::before { content: ''; position: absolute; inset: 0 0 -2.5rem; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--bg) 72%, transparent) 10%, color-mix(in srgb, var(--bg) 45%, transparent) 55%, transparent); pointer-events: none; }
+.immersive { position: absolute; inset: 0; z-index: 1; overflow: hidden; --display: 'Newsreader Variable', 'Literata Variable', Georgia, serif; }
+.theatre { position: absolute; inset: 0; outline: none; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.theatre canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; } .theatre canvas[hidden] { display: none; }
+/* Um centésimo, e não zero: o navegador já prepara a camada, e a primeira aparição não engasga. */
+.theatre .scene { opacity: .01; will-change: opacity; } .theatre .scene.here { opacity: 1; }
+.theatre:focus-visible::after { content: ''; position: absolute; inset: var(--head, 0) .5rem .5rem; border: 2px solid var(--accent); border-radius: var(--r-m); pointer-events: none; }
+
+/* ---------- página de rosto ---------- */
+.title-page { position: absolute; left: var(--at, var(--page)); top: var(--row, 50%); translate: 0 -50%; width: var(--wide, 24rem); display: grid; justify-items: start; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .immersive:not(.below) .title-page { transition: top .45s cubic-bezier(.3, .1, .2, 1); } }
+.title-page > * { pointer-events: auto; }
+.title-page h3 { font: 400 clamp(2rem, 3.3cqw, 3.4rem)/1.06 var(--display); font-optical-sizing: auto; letter-spacing: -.018em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .08em; }
+.title-page[data-long='yes'] h3 { font-size: clamp(1.75rem, 2.7cqw, 2.75rem); line-height: 1.1; }
+.title-page[data-long='very'] h3 { font-size: clamp(1.5rem, 2.1cqw, 2.125rem); line-height: 1.15; }
+.title-page .author { margin-top: var(--s3); font: italic 400 1.3125rem/1.35 var(--display); color: var(--text); } .title-page .author:empty { display: none; }
+.title-page .meta { margin-top: var(--s4); font-size: var(--fs-meta); color: var(--text); font-variant-numeric: tabular-nums; }
+.title-page .gauge { width: 9rem; margin-top: var(--s2); } .title-page .unread { display: none; }
+.title-page .act { margin: var(--s5) 0 0; gap: var(--s1); } .title-page .act .primary { margin: 0; min-height: 2.75rem; }
+
+.aisle { position: absolute; left: calc(var(--page) - .625rem); bottom: clamp(.75rem, 2.4dvh, 1.75rem); display: flex; align-items: center; gap: var(--s1); }
+.aisle button { padding: 0; min-width: var(--target); min-height: var(--target); } .aisle button:last-child svg { rotate: 180deg; } .aisle [aria-disabled='true'] { opacity: .4; }
+.aisle .tally { margin: 0; color: var(--text); font-size: var(--fs-meta); }
+.whisper { position: absolute; z-index: 2; display: grid; max-width: 20rem; padding: .375rem .75rem .4375rem; border-radius: var(--r-s, 6px); background: var(--elevated); color: var(--text); box-shadow: var(--lift); font: 500 1.0625rem/1.25 var(--display); pointer-events: none; }
+.whisper span { font: italic 400 .9375rem/1.3 var(--display); color: var(--muted); }
+
+/* Uma fileira só: a legenda vai embaixo, como a plaqueta de um museu. */
+.immersive.below:not(.narrow) .title-page { left: 50%; top: calc(var(--shelf, 70%) - .25rem); translate: -50% 0; width: min(46rem, 92%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: var(--s4); padding-bottom: clamp(1rem, 3.5dvh, 2.25rem); text-align: center; }
+.immersive.below:not(.narrow) .title-page :is(.name, .act) { flex: 0 0 100%; justify-content: center; } .immersive.below:not(.narrow) .title-page h3 { font-size: clamp(1.75rem, 2.4cqw, 2.5rem); -webkit-line-clamp: 2; }
+.immersive.below:not(.narrow) .title-page :is(.author, .meta, .gauge) { margin-top: var(--s2); } .immersive.below:not(.narrow) .title-page .author { font-size: 1.1875rem; } .immersive.below:not(.narrow) .title-page .act { margin-top: var(--s4); }
+
+/* A legenda pode cair sobre luz ou sobre sombra: tinta mais forte que a do tema, para o contraste não depender da cena. */
+.library[data-view='room'] .title-page { --text: #fffaf0; color: var(--text); }
+.library[data-view='room'][data-theme='claro'] .title-page { --text: #14110d; }
+
+/* Tela estreita: os livros em cima, a página de rosto embaixo. */
+.immersive.narrow .title-page { left: 0; right: 0; top: auto; bottom: 0; translate: none; width: auto; padding: 2.75rem var(--page) calc(1.25rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 86%, transparent) 2.25rem, var(--bg)); }
+.immersive.narrow .title-page h3 { font-size: 1.75rem; -webkit-line-clamp: 2; } .immersive.narrow .title-page .author { margin-top: var(--s1); font-size: 1.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.immersive.narrow .title-page .meta { margin-top: var(--s2); } .immersive.narrow .title-page .act { margin-top: var(--s4); }
+.immersive.narrow .aisle { left: auto; right: calc(var(--page) - .5rem); bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+@media (max-height: 640px) { .title-page h3 { -webkit-line-clamp: 2; } .title-page .meta { margin-top: var(--s2); } .title-page .act { margin-top: var(--s3); } }
+
+/* ---------- painel do ambiente ---------- */
+.pop:has(.room-panel) { width: 26rem; }
+.room-panel { display: grid; gap: var(--s4); } .room-panel fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } .room-panel legend { padding: 0; margin-bottom: var(--s2); font-weight: var(--w-label); }
+.places { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); } .places p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: var(--fs-meta); }
+.places label { position: relative; display: grid; gap: var(--s1); align-content: start; text-align: center; cursor: pointer; } .places input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.shapes { grid-template-columns: repeat(3, 1fr); }
+.shape { height: 3.25rem; border-radius: var(--r-s); box-shadow: 0 0 0 1px var(--border); --i: color-mix(in srgb, var(--text) 72%, transparent); background: var(--surface); position: relative; overflow: hidden; }
+.shape::before, .shape::after { content: ''; position: absolute; inset-inline: 22%; border: 0 solid var(--i); }
+.shape.floating::before { top: 38%; border-top-width: 2px; } .shape.floating::after { top: 74%; border-top-width: 2px; }
+.shape.classic::before { inset-block: 18%; border-width: 2px; } .shape.classic::after { top: 50%; border-top-width: 2px; }
+.shape.surface::before { inset-inline: 0; top: 66%; border-top-width: 2px; } .shape.surface::after { display: none; }
+.places label:hover .shape { box-shadow: 0 0 0 1px var(--rule); } .places label:has(:checked) .shape { box-shadow: 0 0 0 2px var(--elevated), 0 0 0 4px var(--accent); }
+.places b { font: 500 .9375rem/1.15 'Newsreader Variable', var(--serif); }
+.vista { height: 3.25rem; border-radius: var(--r-s); background: radial-gradient(circle at 30% 8%, var(--c2), transparent 62%), linear-gradient(var(--c0) 70%, var(--c1) 0); box-shadow: 0 0 0 1px var(--border); }
+.places label:hover .vista { box-shadow: 0 0 0 1px var(--rule); } .places label:has(:checked) .vista { box-shadow: 0 0 0 2px var(--elevated), 0 0 0 4px var(--accent); } .places label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 2px; }
+.dials { display: grid; gap: var(--s1); } .dial { display: grid; grid-template-columns: 6.5rem 2.5rem 1fr 4rem; column-gap: var(--s2); align-items: center; } .dial input { width: 100%; height: 2rem; margin: 0; accent-color: var(--accent); } .dial i { font-style: normal; font-size: var(--fs-cap); color: var(--muted); } .dial i:first-of-type { text-align: right; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); } .field { display: grid; gap: var(--s1); min-width: 0; } .field select { min-width: 0; width: 100%; min-height: 2.5rem; padding-inline: var(--s2); border: 1px solid var(--rule); border-radius: var(--r-s, 6px); background: var(--surface); color: var(--text); font: inherit; }
+.things { display: flex; flex-wrap: wrap; gap: var(--s2); } .things button { min-height: 2.25rem; padding-inline: var(--s3); border: 1px solid var(--rule); border-radius: 99px; font-size: var(--fs-meta); font-weight: var(--w-text); } .things button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .things p { margin: 0; color: var(--muted); }
+.room-panel .reset { justify-content: flex-start; padding-inline: 0; color: var(--muted); font-weight: var(--w-text); }
+.passage.deep { overflow: hidden; } .passage.deep > i { position: absolute; inset: 0; background: var(--bg); }
+@media (forced-colors: active) { .title-page, .aisle { background: Canvas; } }
+.immersive .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* O sexto modo ocupa mais um lugar no cabeçalho. */
+@container biblioteca (max-width: 58rem) { .toolbar h2 { font-size: 1.25rem; } .find { width: 10.5rem; } }
+@container biblioteca (min-width: 46rem) and (max-width: 58rem) { [data-view='room'] .chooser span { display: none; } }
+@container biblioteca (max-width: 46rem) { .toolbar h2 { font-size: 1.0625rem; } .find { width: 100%; } .library[data-view='room'] .chooser { padding-inline: .375rem; gap: .25rem; } .library[data-view='room'] .chooser svg:last-child { display: none; } .library[data-view='room'] .choosers { justify-self: stretch; } }
+@media (max-width: 480px) { .dial { grid-template-columns: 1fr auto; } .dial input { grid-column: 1 / -1; grid-row: 2; } .dial i:first-of-type { display: none; } .dial i { visibility: hidden; } }
+.immersive.narrow .tally span { position: absolute; clip-path: inset(50%); }
+/* Sobre a parede iluminada o texto secundário precisa de mais corpo. */
+.library[data-view='room'] .above { --muted: color-mix(in srgb, var(--text) 90%, var(--bg)); }
+@media (max-width: 400px) { .aisle .tally { position: absolute; clip-path: inset(50%); } }
