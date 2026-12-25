@@ -30,7 +30,7 @@ test('página, manifesto e pacote dizem o mesmo que brand.js', () => {
   assert.ok(read('public/brand/icon.svg').includes(MARK.thick), 'rode npm run brand');
 });
 test('os endereços de armazenamento não mudam: neles estão os livros e as preferências', () => {
-  assert.match(read('src/db.js'), /indexedDB\.open\('clareia', STEPS\.length\)/); assert.match(read('src/covers.js'), /indexedDB\.open\('clareia-capas', 1\)/);
+  assert.match(read('src/db.js'), /indexedDB\.open\(own\('clareia'\), STEPS\.length\)/); assert.match(read('src/covers.js'), /indexedDB\.open\(own\('clareia-capas'\), 1\)/);
   assert.match(read('src/settings.js'), /KEY = 'clareia2'/); assert.match(read('src/library.js'), /KEY = 'clareia-estante'/); assert.match(read('public/theme.js'), /getItem\('clareia2'\)/);
 });
 test('a marca antiga não aparece em textos', () => {

@@ -2,7 +2,7 @@
 (() => {
   // 'clareia2' é a chave de sempre, de antes de o aplicativo se chamar Wellread: trocá-la perderia as preferências.
   let s = {};
-  try { s = JSON.parse(localStorage.getItem('clareia2')) || {}; } catch { /* usa o padrão */ }
+  try { s = JSON.parse(/[?&]demo\b/.test(location.search) ? localStorage.getItem('wellread-demo-clareia2') : localStorage.getItem('clareia2')) || {}; } catch { /* usa o padrão */ }
   const tint = (s.tint === 'lampada' ? '' : s.tint) || 'linho', d = document.documentElement.dataset;
   d.tint = tint;
   d.theme = tint === 'contraste' ? 'contraste' : (s.theme === 'lampiao' ? 'suave' : s.theme) || (tint === 'noite' ? 'escuro' : 'suave');

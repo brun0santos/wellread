@@ -6,8 +6,9 @@
 // Assim uma operação interrompida deixa, no pior caso, um arquivo sem ficha, que `tidyUp` recolhe.
 import * as db from './db.js';
 import * as covers from './covers.js';
+import { own } from './place.js';
 
-const FOLDER = 'wellread-livros';
+const FOLDER = own('wellread-livros');
 const nameOf = (id) => `${id}.pdf`;
 
 /* ---------- ajudante ---------- */
@@ -46,7 +47,7 @@ async function listed() {
 }
 
 // Importar e recolher não podem acontecer juntos, nem em abas diferentes.
-const LOCK = 'wellread-arquivos';
+const LOCK = own('wellread-arquivos');
 export async function working(fn) {
   if (!navigator.locks) return fn();
   let out; // a falha sai por aqui, e não pela trava: alguns navegadores a dariam por não tratada

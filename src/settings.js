@@ -1,6 +1,7 @@
 import { h, icon, fade } from './ui.js';
 import { LIGHT, SCENES, REST } from './light.js';
 import { INKS } from './ink.js';
+import { own } from './place.js';
 import { tidy, oneOf, keyOf, flag, between, string, group } from './prefs.js';
 
 export const TINTS = { linho: 'Linho', agua: 'Água', branco: 'Branco', folha: 'Folha', pessego: 'Pêssego', lilas: 'Lilás', noite: 'Noite', contraste: 'Alto contraste' };
@@ -56,8 +57,8 @@ const TYPE = Object.fromEntries(Object.keys(RANGES).map((k) => [k, settings[k]])
 const KEY = 'clareia2'; // nome antigo mantido, como em db.js; index.html lê a mesma chave
 try {
   // Da versão anterior vêm só os ajustes de letra; cor e modo recomeçam.
-  const { tint, view, theme, ...old } = JSON.parse(localStorage.getItem('clareia')) || {};
-  const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+  const { tint, view, theme, ...old } = JSON.parse(localStorage.getItem(own('clareia'))) || {};
+  const saved = JSON.parse(localStorage.getItem(own(KEY))) || {};
   // A Literata é o padrão só de quem chega agora; quem já lia continua com a Atkinson.
   if ((Object.keys(old).length || Object.keys(saved).length) && !old.font && !saved.font) saved.font = 'atkinson';
   // Quem já lia na página “Noite” antes de haver temas começa no escuro.
@@ -95,7 +96,7 @@ export function apply() {
 /** Muda vários ajustes de letra de uma vez: o texto é redividido uma vez só. */
 export function setType(values) {
   Object.assign(settings, values);
-  localStorage.setItem(KEY, JSON.stringify(settings));
+  localStorage.setItem(own(KEY), JSON.stringify(settings));
   apply();
   refreshControls();
   listeners.forEach((fn) => fn('type'));
@@ -103,7 +104,7 @@ export function setType(values) {
 /** Uma cena de luz, ou a volta ao padrão. */
 export function setLight(values, scene, more = {}) {
   Object.assign(settings, values, more, { scene });
-  localStorage.setItem(KEY, JSON.stringify(settings));
+  localStorage.setItem(own(KEY), JSON.stringify(settings));
   refreshControls();
   listeners.forEach((fn) => fn('scene'));
 }
@@ -114,7 +115,7 @@ export const live = (el, sync) => { el.dataset.live = ''; el.sync = () => sync(e
 export function set(key, value) {
   settings[key] = value;
   if (key === 'view' && value !== 'livro') settings.textView = value;
-  localStorage.setItem(KEY, JSON.stringify(settings));
+  localStorage.setItem(own(KEY), JSON.stringify(settings));
   apply();
   if (key in TYPE || key in LAMP || ['font', 'tint', 'lightFigures', 'restOn', 'restEvery', 'immersion', 'calm', 'hideAfter'].includes(key)) refreshControls();
   listeners.forEach((fn) => fn(key));

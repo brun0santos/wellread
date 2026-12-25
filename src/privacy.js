@@ -4,6 +4,7 @@ import { h, icon, toast, ask } from './ui.js';
 import { NAME } from './brand.js';
 import { openSource } from './about.js';
 import * as vault from './vault.js';
+import { forgetDemo } from './place.js';
 import { makeBackup, restore } from './backup.js';
 
 const PROMISES = ['Your documents stay on your device.', 'No document uploads.', 'No cloud storage.', 'No tracking.', 'No account required.', openSource && 'Open-source and transparent.'].filter(Boolean);
@@ -58,6 +59,7 @@ export function privacy(back, reload) {
     if (!yes) return;
     await vault.eraseAll();
     for (const k of ['clareia', 'clareia2', 'clareia-estante']) localStorage.removeItem(k);
+    await forgetDemo();
     location.reload();
   }
   const buttons = h('fieldset', { class: 'acts' },

@@ -1,12 +1,13 @@
 // As capas moram num armazém só delas: a biblioteca lê as fichas dos livros sem carregar imagem nenhuma,
 // e cada capa vem quando seu livro chega perto da tela. Um banco à parte não mexe no banco principal.
 import { keepsBlobs } from './db.js';
+import { own } from './place.js';
 
 const SMALL = 240; // largura da miniatura, em px
 const KEEP = 500; // endereços de imagem mantidos na memória
 
 const open = new Promise((resolve, reject) => {
-  const req = indexedDB.open('clareia-capas', 1); // nome antigo mantido, como em db.js
+  const req = indexedDB.open(own('clareia-capas'), 1); // nome antigo mantido, como em db.js
   req.onupgradeneeded = () => req.result.createObjectStore('capas', { keyPath: 'id' }); // { id, full, small } ou { id, none }
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);

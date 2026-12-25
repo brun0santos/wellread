@@ -1,5 +1,6 @@
 // Fichas, textos, notas e histórico, no IndexedDB. Os PDFs ficam em vault.js. Nada é enviado para fora.
 import { markId } from './catalog.js';
+import { own } from './place.js';
 
 /* Cada degrau leva o banco de uma versão à seguinte. Nunca mude um degrau publicado: acrescente outro no fim. */
 const STEPS = [
@@ -14,7 +15,7 @@ const STEPS = [
 
 const open = new Promise((resolve, reject) => {
   // O banco guarda o nome antigo do aplicativo. É só um endereço: trocá-lo faria a biblioteca parecer vazia.
-  const req = indexedDB.open('clareia', STEPS.length);
+  const req = indexedDB.open(own('clareia'), STEPS.length);
   req.onupgradeneeded = (e) => { for (const step of STEPS.slice(e.oldVersion)) step(req.result, req.transaction); };
   req.onblocked = () => dispatchEvent(new Event('wellread:blocked')); // outra aba ainda usa a versão antiga
   req.onsuccess = () => {
