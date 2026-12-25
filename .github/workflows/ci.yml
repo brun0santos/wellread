@@ -26,4 +26,4 @@ jobs:
       - run: npm test
       # Storage, privacy, security and offline use, in the Chrome that comes with the runner.
       # The immersive room needs a graphics card, so its tests run only on a computer.
-      - run: npm run test:e2e -- biblioteca offline privacidade seguranca --project=chrome
+      - run: npm run test:e2e -- inicio biblioteca offline privacidade seguranca --project=chrome
