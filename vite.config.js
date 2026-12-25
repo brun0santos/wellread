@@ -11,14 +11,14 @@ const secure = () => ({
   name: 'wellread:politica', apply: 'build',
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }],
 });
-/** Escreve dist/sw.js com a lista dos arquivos do aplicativo; a versão muda quando qualquer um deles muda. */
+/** Escreve dist/sw.js com a lista dos arquivos do aplicativo, sem os livros da demonstração, que só vêm quando alguém entra nela; a versão muda quando qualquer um deles muda. */
 const offline = () => {
   let out;
   return {
     name: 'wellread:offline', apply: 'build',
     configResolved(c) { out = resolve(c.root, c.build.outDir); },
     closeBundle() {
-      const files = readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f !== 'sw.js' && !/\.woff$|LICENSE/.test(f) && statSync(join(out, f)).isFile()).sort();
+      const files = readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f !== 'sw.js' && !f.startsWith('demo/') && !/\.woff$|LICENSE/.test(f) && statSync(join(out, f)).isFile()).sort();
       const sum = createHash('sha256'), model = readFileSync('scripts/sw.js', 'utf8');
       sum.update(model);
       for (const f of files) sum.update(f).update(readFileSync(join(out, f)));
