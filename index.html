@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wellread</title>
+  <meta name="description" content="A thoughtfully designed personal library and immersive reading experience.">
+  <meta name="application-name" content="Wellread">
+  <meta name="apple-mobile-web-app-title" content="Wellread">
+  <meta property="og:title" content="Wellread">
+  <meta property="og:description" content="A better way to read.">
+  <meta name="theme-color" content="#e2dcd1">
+  <link rel="icon" href="/brand/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/brand/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="referrer" content="no-referrer">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <div class="desk" aria-hidden="true"></div>
+  <div id="app">
+    <!-- Abertura: só aparece se o aplicativo demorar, e some no primeiro desenho. O símbolo é o de src/brand.js. -->
+    <div class="splash" role="status" aria-label="Abrindo o Wellread">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="emblem"><path d="M1.200 6.500H6.400L9.600 25.500H4.400zM16.400 6.500H21.600L24.800 25.500H19.600z"/><path d="M10.400 25.500H12.400L15.600 6.500H13.600zM25.600 25.500H27.600L30.800 6.500H28.800z"/></svg>
+      <span lang="en">wellread</span>
+    </div>
+  </div>
+  <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+  <div id="drop" hidden><p>Solte o PDF para abrir</p></div>
+  <div id="float" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="zoom" aria-label="Figura ampliada"></dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

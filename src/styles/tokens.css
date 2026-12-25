@@ -1,0 +1,97 @@
+/* Todas as decisões visuais do Wellread. As outras folhas de estilo só usam estas variáveis.
+   data-theme muda o ambiente; data-tint muda o papel da página que se lê. */
+:root {
+  /* Letra: serifa para o que se lê, sem serifa para o que se usa. */
+  --serif: 'Literata Variable', Georgia, serif;
+  --ui: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --read: var(--ui);
+  --fs-meta: 1rem; --fs-body: 1.0625rem; --fs-name: 1.125rem; --fs-section: 1.3125rem; --fs-title: 1.5rem; --fs-feature: 2.125rem;
+  --w-text: 400; --w-label: 550; --w-serif: 500;
+  /* Espaço */
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem;
+  --page: clamp(1rem, 4.2vw, 4rem); --panel: 22.5rem; --target: 2.75rem; --icon: 1.125rem;
+  /* Cantos */
+  --r-book: 2px; --r-s: 6px; --r-m: 8px; --r-l: 14px;
+  /* Movimento */
+  --fast: 160ms; --slow: 220ms; --ease: cubic-bezier(.2, 0, 0, 1);
+  /* Estados, sempre derivados do texto do tema */
+  --hover: color-mix(in srgb, var(--text) 7%, transparent); --press: color-mix(in srgb, var(--text) 12%, transparent);
+  /* Marca-textos */
+  --ribbon: #a65a49; /* a fita dos marcadores de página */
+  --hl-y: #f6e191; --hl-g: #c3dfb3; --hl-p: #f3c3d2; --hl-b: #bcd4ea;
+  /* Marca: o símbolo usa a tinta e o destaque do tema, que já seguem a paleta oficial (Ink, Walnut, Ivory, Oak; ver brand.js). */
+  --mark-thick: var(--text); --mark-thin: var(--accent);
+  /* Capa dura do livro: matiz tirado da capa do PDF por reader.js; sem cor clara, fica o neutro. */
+  --cloth-h: 75; --cloth-c: .028;
+  /* Leitura: escritos por settings.js e reader.js. A luz (lamp.js) reescreve as cores enquanto um livro está aberto. */
+  --y: 45vh; --side: 0rem; --lead: 0rem;
+}
+:root[data-font='literata'] { --read: 'Literata Variable', Georgia, serif; }
+:root[data-font='lexend'] { --read: 'Lexend Variable', sans-serif; }
+:root[data-font='dyslexic'] { --read: 'OpenDyslexic', sans-serif; }
+
+/* ---------- papel da página ---------- */
+:root, [data-tint='linho'] { --paper: #f6efe1; --ink: #2f2a23; --soft: #655b4c; --line: #cbbfa9; }
+[data-tint='branco'] { --paper: #fdfcf8; --ink: #2b2925; --soft: #625d54; --line: #d6d0c4; }
+[data-tint='agua'] { --paper: #dfeaee; --ink: #1f3039; --soft: #465a64; --line: #abc1ca; }
+[data-tint='folha'] { --paper: #e2eadb; --ink: #263026; --soft: #4d5a4b; --line: #b2c2a8; }
+[data-tint='pessego'] { --paper: #f6e3d6; --ink: #38291f; --soft: #69554a; --line: #d8b9a6; }
+[data-tint='lilas'] { --paper: #e9e4f0; --ink: #2c2738; --soft: #575066; --line: #beb4cd; }
+[data-tint='noite'] { --ribbon: #bd6f5c; } [data-tint='contraste'] { --ribbon: #ff8f76; }
+[data-tint='noite'] { --paper: #262521; --ink: #ebe4d6; --soft: #bab4a8; --line: #56544b; }
+[data-tint='contraste'] { --paper: #000000; --ink: #ffee58; --soft: #ffffff; --line: #ffffff; }
+
+/* Folha dos modos de texto: letra grande pede papel mais limpo e tinta mais macia que a página impressa.
+   Só o papel que acompanha cada tema muda; as outras cores servem para os dois. */
+[data-tint='linho'] .sheet { --paper: #f6f0e4; --ink: #38332b; }
+[data-tint='branco'] .sheet { --paper: #fdfcf9; --ink: #292929; }
+[data-tint='noite'] .sheet { --paper: #242320; --ink: #dcd8ce; }
+
+/* ---------- ambientes ----------
+   Quatro planos, do mais fundo ao mais próximo: bg (mesa), surface (painel), papel da página, elevated (barra).
+   border: fio decorativo. rule: contorno que identifica um controle (3:1).
+   board-l: claridade da capa dura. case-*: corpo de cada instrumento. */
+
+/* Suave: linho e areia. */
+:root, [data-theme='suave'] {
+  --bg: #e2dcd1; --surface: #f1ece3; --elevated: #faf7f0; --border: #cec5b6; --rule: #817563;
+  --text: #37322a; --muted: #5e5648; --alcove: #d8cebd; --alcove-lip: #c9bda8; --accent: #766449; --accent-hover: #64543c; --on-accent: #fdfaf3; --tone: #ddd3c3;
+  --danger: #8f3d2d; --inverse: #3d372e; --on-inverse: #f5efe3;
+  --cover: #f6efe1; --edge-a: #e4dac8; --edge-b: #c8bda8; --edge-c: #f2ead9; --board-l: .66;
+  --wood: #b99b78; --wood-light: #cdb393; --wood-dark: #9a7d5c; --leaf: #7f8768; --clay: #a98468;
+  --case-pena: #55493c; --case-lapis: #b08a60; --case-marca: #7c7160; --case-borracha: #9c8c75;
+  --contact: rgb(66 50 30 / .32); --drop: rgb(66 50 30 / .18); --lift: 0 1px 2px rgb(66 50 30 / .1), 0 8px 24px -4px rgb(66 50 30 / .16), 0 0 0 1px rgb(66 50 30 / .08); color-scheme: light;
+}
+/* Claro: papel. */
+[data-theme='claro'] {
+  --bg: #ece9e2; --surface: #f7f5f0; --elevated: #ffffff; --border: #dad5ca; --rule: #8a8376;
+  --text: #302d28; --muted: #5f5a50; --alcove: #e1dbce; --alcove-lip: #d2cabb; --accent: #736347; --accent-hover: #615339; --on-accent: #fdfcf8; --tone: #e5dfd3;
+  --danger: #943c2d; --inverse: #37332d; --on-inverse: #f8f5ee;
+  --cover: #fdfcf8; --edge-a: #e9e5db; --edge-b: #cdc7bb; --edge-c: #f7f4ed; --board-l: .72;
+  --wood: #c8ad8a; --wood-light: #dcc6a8; --wood-dark: #a98d69; --leaf: #87906f; --clay: #b8957a;
+  --case-pena: #55493c; --case-lapis: #b6916a; --case-marca: #857a69; --case-borracha: #a5967f;
+  --contact: rgb(56 45 30 / .28); --drop: rgb(56 45 30 / .14); --lift: 0 1px 2px rgb(56 45 30 / .08), 0 8px 24px -4px rgb(56 45 30 / .14), 0 0 0 1px rgb(56 45 30 / .07); color-scheme: light;
+}
+/* Escuro: biblioteca à noite, sem azul. */
+[data-theme='escuro'] {
+  --bg: #121211; --surface: #1d1d1a; --elevated: #36352f; --border: #45433b; --rule: #938f83;
+  --text: #e7dfd0; --muted: #bbb6ab; --alcove: #1d1c18; --alcove-lip: #2f2c25; --accent: #cdbb9c; --accent-hover: #dccbae; --on-accent: #26231d; --tone: #4a473d;
+  --danger: #e6a797; --inverse: #e7dfd0; --on-inverse: #252522;
+  --cover: #d8cfbf; --edge-a: #a69d8d; --edge-b: #6e685c; --edge-c: #b9b0a0; --board-l: .42;
+  --wood: #5e4a36; --wood-light: #7a6248; --wood-dark: #413325; --leaf: #6f775b; --clay: #7d6350;
+  --case-pena: #8b7a65; --case-lapis: #a98259; --case-marca: #8f8472; --case-borracha: #a19179;
+  --contact: rgb(0 0 0 / .58); --drop: rgb(0 0 0 / .34); --lift: 0 1px 2px rgb(0 0 0 / .3), 0 10px 28px -4px rgb(0 0 0 / .42), 0 0 0 1px #45443d; color-scheme: dark;
+}
+/* Acompanha a página “Alto contraste”. */
+[data-theme='contraste'] {
+  --bg: #000; --surface: #000; --elevated: #000; --border: #8a8a8a; --rule: #fff;
+  --text: #fff; --muted: #fff; --alcove: #000; --alcove-lip: #8a8a8a; --accent: #ffee58; --accent-hover: #fff59d; --on-accent: #000; --tone: #3a3a3a;
+  --danger: #ffb9a8; --inverse: #fff; --on-inverse: #000;
+  --cover: #d8cfbf; --edge-a: #a69d8d; --edge-b: #6e685c; --edge-c: #b9b0a0; --board-l: .3; --cloth-c: 0;
+  --wood: #6b6b6b; --wood-light: #fff; --wood-dark: #444; --leaf: #8b957a; --clay: #8f7461;
+  --case-pena: #8b7a65; --case-lapis: #a98259; --case-marca: #8f8472; --case-borracha: #a19179;
+  --contact: transparent; --drop: transparent; --lift: 0 0 0 1px #fff; color-scheme: dark;
+}
+/* A mesa atrás do texto. */
+:root[data-theme='claro']:has(.reader:not([data-view='livro'])) { --bg: #eae9e6; }
+:root[data-theme='escuro']:has(.reader:not([data-view='livro'])) { --bg: #141413; }
