@@ -1,0 +1,384 @@
+/* A leitura: barras, livro, texto e anotações. */
+/* top e dock têm a mesma altura; foot é o que a barra ocupa, com folga para o instrumento erguido. */
+.reader { --bar: 3.25rem; --rail: 1.75rem; --foot: calc(var(--bar) + var(--rail) + var(--s3)); --target: 2.5rem;
+  /* Espaço da leitura. Depende só do nível de imersão: controles revelados passam por cima, sem empurrar nada. */
+  --above: var(--bar); --below: var(--foot); --soft-ease: cubic-bezier(.22, 1, .36, 1); }
+.reader[data-immersion='minimalista'] { --above: var(--s2); --below: 4.25rem; }
+.reader[data-immersion='imersivo'] { --above: 0rem; --below: 0rem; }
+.reader :is(.top, .dock, .player) svg, #float svg { width: var(--icon); height: var(--icon); }
+.reader .top svg { width: 1.25rem; height: 1.25rem; stroke-width: 1.5; }
+
+/* ---------- barras ---------- */
+.top { position: fixed; inset: 0 var(--side) auto var(--lead); z-index: 7; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: var(--s5); height: var(--bar); padding: 0 var(--s3); font-size: .875rem; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.top nav { display: flex; align-items: center; gap: var(--s1); justify-self: start; } .top nav:last-child { justify-self: end; }
+.top nav :is(button, .icon) { height: var(--target); padding: 0; line-height: 1; } .top nav button:has(.badge:not([hidden]), .time:not(:empty)) { padding-inline: var(--s2); }
+[data-view='scroll'] > .top { background: var(--bg); border-bottom: 1px solid var(--border); }
+.title { max-width: 34rem; min-width: 0; text-align: center; }
+.title > span:first-child { display: block; font: var(--w-serif) 1rem/1.3 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Capítulo e intervalo: o título encurta, as páginas nunca. */
+.chapter { display: flex; justify-content: center; white-space: pre; font: var(--w-text) .8125rem/1.35 var(--ui); color: var(--muted); }
+.chapter span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Progresso: um fio no pé da janela. Só engrossa quando alguém se aproxima. */
+.progress { position: fixed; inset: auto var(--side) 0 var(--lead); z-index: 7; display: flex; align-items: center; gap: var(--s4); height: var(--rail); padding: 0 var(--s5); }
+[data-view='scroll'] > .progress { background: var(--bg); }
+.scrub { position: relative; flex: 1; height: 100%; --knob: .75rem; --x: calc(var(--knob) / 2 + var(--p, 0) * (100% - var(--knob))); }
+.scrub::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--x), color-mix(in srgb, var(--rule) 50%, transparent) 0); transition: scale var(--fast) var(--ease); }
+.scrub:is(:hover, :focus-within)::before { scale: 1 2; }
+.scrub input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: pointer; outline: none; }
+.scrub input::-webkit-slider-thumb { appearance: none; width: var(--knob); height: var(--knob); border-radius: 50%; background: var(--accent); scale: .5; transition: scale var(--fast) var(--ease); }
+.scrub input::-moz-range-thumb { width: var(--knob); height: var(--knob); border: 0; border-radius: 50%; background: var(--accent); }
+.scrub:is(:hover, :focus-within) input::-webkit-slider-thumb { scale: 1; }
+.scrub input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+.scrub input:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ticks i { position: absolute; top: calc(50% - 4px); left: calc(var(--knob) / 2 + var(--at) * (100% - var(--knob))); width: 1px; height: 8px; background: var(--rule); opacity: 0; transition: opacity var(--fast) var(--ease); }
+.scrub:is(:hover, :focus-within) .ticks i { opacity: 1; }
+.rail-tip { position: absolute; bottom: calc(100% + var(--s1)); left: clamp(8rem, var(--x), 100% - 8rem); translate: -50% 0; z-index: 1; display: grid; justify-items: center; width: max-content; max-width: 16rem; padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--inverse); color: var(--on-inverse); font-size: .875rem; line-height: 1.35; pointer-events: none; }
+.rail-tip b { font-weight: 600; font-variant-numeric: tabular-nums; } .rail-tip span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-info { font-size: .8125rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.reader :is(.top, .dock, .player) :is([aria-expanded='true'], [aria-pressed='true']:not(.tool)) { background: var(--tone); color: var(--text); }
+.ribbon-button[aria-pressed='true'] svg { fill: var(--ribbon); stroke: var(--ribbon); }
+.mark-pair { display: flex; } .top nav .mark-more { min-width: 1.375rem; width: 1.375rem; margin-left: -.25rem; color: var(--muted); } .top .mark-more svg { width: .875rem; height: .875rem; }
+.badge { font-size: .8125rem; font-weight: var(--w-label); font-variant-numeric: tabular-nums; color: var(--muted); }
+.time { font-size: .8125rem; } .time:empty { display: none; }
+.flip svg { rotate: 180deg; }
+.top nav > :first-child:not(.mark-pair)::after { left: 0; translate: 0; } .top nav:last-child > :nth-last-child(-n+2)::after { left: auto; right: 0; translate: 0; }
+
+.dock, .player, #float { background: var(--elevated); color: var(--text); border-radius: var(--r-l); box-shadow: var(--lift); }
+.dock { position: fixed; bottom: var(--rail); left: calc((100vw - var(--side) + var(--lead)) / 2); translate: -50% 0; z-index: 7; display: flex; align-items: center; height: var(--bar); padding: 0 6px; max-width: calc(100vw - var(--side) - var(--lead) - 1rem); font-size: .875rem; }
+.group { display: flex; align-items: center; }
+.group + .group::before { content: ''; flex: none; width: 1px; height: 1.25rem; margin-inline: var(--s3); background: var(--border); }
+.dock .group > button { padding-inline: var(--s2); } .dock .group { gap: 2px; }
+.dock .number { font: var(--w-serif) .9375rem/1 var(--serif); min-width: 4rem; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.dock .percent { min-width: 3.5rem; font-weight: var(--w-text); font-variant-numeric: tabular-nums; }
+.reader:not([data-view='livro']) .dock .number { flex-direction: column; gap: 3px; min-width: 9rem; font-size: 1rem; }
+.dock .number small { font: var(--w-text) .8125rem/1 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dock .text-only { gap: var(--s1); } .dock .text-only button { min-width: 2.75rem; font: 500 1rem/1 var(--serif); padding: 0 .5rem 0 0; } .dock .text-only .more { font-size: 1.4375rem; }
+.dock .text-only button::before { content: '−'; position: absolute; left: calc(50% + .2rem); top: .5rem; font: 500 .8125rem/1 var(--ui); } .dock .text-only .more::before { content: '+'; left: calc(50% + .4rem); top: .375rem; }
+.dock .swap { gap: var(--s2); padding-inline: var(--s3); white-space: nowrap; }
+.dock [data-tip]::after { top: auto; bottom: calc(100% + var(--s3)); } .dock .tool::after { bottom: calc(100% + var(--s5)); }
+[data-view='livro'] .text-only, .reader:not([data-view='livro']) .book-only { display: none; }
+
+/* O estojo: cada instrumento tem um encaixe; o escolhido sobe e o encaixe acende. */
+.tools { align-self: stretch; }
+.dock .tool { position: relative; align-self: stretch; width: 2.75rem; padding: 0; border-radius: 0; background: none !important; clip-path: inset(-6rem -6rem 0); }
+.tool::before { content: ''; position: absolute; inset: auto 2px 0; top: 5px; border-radius: var(--r-m) var(--r-m) 0 0; background: var(--tone); box-shadow: inset 0 -3px 0 var(--accent); opacity: 0; transition: opacity var(--slow) var(--ease); }
+.tool[aria-pressed='true']::before { opacity: 1; }
+.art { position: absolute; inset: auto 0 -2.25rem; display: grid; justify-items: center; transition: translate var(--slow) var(--ease), filter var(--slow) var(--ease); }
+.reader .art svg { width: 3rem; height: 5.4rem; stroke: none; stroke-width: 1; }
+.tool:hover .art { translate: 0 -.1875rem; } .tool[aria-pressed='true'] .art { translate: 0 -.75rem; filter: drop-shadow(0 3px 3px var(--contact)); }
+.tool:active .art { translate: 0 -.5rem; }
+.tool:focus-visible { outline-offset: -3px; box-shadow: none; }
+
+/* ---------- imersão ---------- */
+/* Quem está à vista é decidido em chrome.js (data-on). Ao voltar, a visibilidade é imediata: o Tab já encontra os botões. */
+.reader > :is(.top, .dock, .progress, .player) { transition: opacity 220ms var(--soft-ease), transform 220ms var(--soft-ease); }
+.reader > .progress { transition-duration: 200ms; }
+.reader > [data-on='nao'] { opacity: 0; visibility: hidden; transition: opacity 220ms var(--soft-ease), transform 220ms var(--soft-ease), visibility 0s 220ms; }
+.reader > .top[data-on='nao'] { transform: translateY(-.5rem); } .reader > :is(.dock, .player)[data-on='nao'] { transform: translateY(.5rem); }
+.reader.calm :is(.stage, main) { cursor: none; }
+/* Por cima da página, as barras ganham o fundo da mesa. */
+.reader:not([data-immersion='completo']) > :is(.top, .progress) { background: var(--bg); }
+.reader:not([data-immersion='completo']) > .top { box-shadow: 0 1px 0 var(--border); }
+/* A barra pequena: um pedaço do ambiente, não uma caixa de ferramentas. */
+.dock[data-morph] { overflow-x: clip; justify-content: flex-start; }
+.dock[data-morph] .group { flex: none; }
+[data-dock='mini'] > .dock { width: auto; height: 2.875rem; bottom: .75rem; padding: 0 3px; background: color-mix(in srgb, var(--elevated) 60%, var(--bg)); box-shadow: 0 1px 2px var(--drop), 0 6px 18px -10px var(--contact); }
+[data-theme='contraste'] [data-dock='mini'] > .dock { box-shadow: var(--lift); }
+[data-dock='mini'] > .dock:not([data-morph]) .group:not(.turn) { display: none; }
+[data-dock='mini'] > .dock .turn { gap: var(--s1); } [data-dock='mini'] > .dock .turn > :not(.number) { display: inline-flex; color: var(--muted); }
+[data-dock='mini'] > .dock .turn > :not(.number):hover { color: var(--text); }
+.plane.still { transition: none; }
+
+.player { position: fixed; bottom: var(--foot); left: calc((100vw - var(--side) + var(--lead)) / 2); translate: -50% 0; z-index: 7; max-width: calc(100vw - 1.5rem); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; padding: 6px; font-size: .875rem; }
+.player select { max-width: 15rem; font-weight: var(--w-text); } .player p { flex-basis: 100%; padding: 0 var(--s3) var(--s1); text-align: center; font-size: var(--fs-meta); color: var(--muted); }
+
+#float { transition: opacity var(--fast) var(--ease); position: fixed; z-index: 10; display: flex; align-items: center; gap: var(--s1); max-width: calc(100vw - 1rem); padding: var(--s1); font-size: .9375rem; }
+@starting-style { #float { opacity: 0; } }
+#float[data-mode='tool'] { padding: var(--s3); }
+.case { display: grid; gap: var(--s1); width: 15.5rem; }
+.sample { width: 100%; height: 3.25rem; margin-bottom: var(--s1); border-radius: var(--r-s); box-shadow: inset 0 0 0 1px var(--border); }
+.option { display: flex; align-items: center; justify-content: space-between; } .option > span { font-size: .8125rem; color: var(--muted); }
+.drop { background: color-mix(in srgb, var(--pen) var(--a), transparent) !important; box-shadow: 0 0 0 1px var(--rule); width: 1.125rem !important; height: 1.125rem; border-radius: 50% !important; }
+.pens, .sizes { display: flex; }
+.pens button { width: 2.5rem; min-width: 2.5rem; padding: 0; } .pens button::before { content: ''; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--pen); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
+.pens [aria-pressed='true']::before { outline: 2px solid var(--text); outline-offset: 2px; }
+.sizes button { min-width: 2.5rem; padding: 0; } .sizes i { width: 1.25rem; border-radius: 4px; background: var(--text); } .sizes [aria-pressed='true'] { background: var(--tone); }
+.editor { display: grid; gap: var(--s3); width: min(23rem, calc(100vw - 2rem)); padding: var(--s2); }
+.editor textarea { resize: vertical; } .editor .pens { margin-left: calc(var(--s2) * -1); }
+.go { width: min(18rem, calc(100vw - 2rem)); } .go label { font-weight: var(--w-label); } .go p { color: var(--muted); } .go .row { margin-top: var(--s2); }
+
+/* ---------- livro ---------- */
+/* Sumário, marcadores e anotações abrem à esquerda (--lead); os outros painéis, à direita (--side). */
+.reader:not([data-panel='']) { --side: var(--panel); }
+.reader:is([data-panel='sumario'], [data-panel='marcadores'], [data-panel='notas']) { --side: 0rem; --lead: var(--panel); }
+.reader > main { padding-right: var(--side); padding-left: var(--lead); }
+.stage { display: none; }
+[data-view='livro'] .stage {
+  position: fixed; inset: var(--above) var(--side) var(--below) var(--lead); display: grid; place-items: center; perspective: 3200px; perspective-origin: 50% 40%;
+  touch-action: none; user-select: none; cursor: grab;
+}
+[data-view='livro'] .sheet { display: none; }
+.stage:is([data-tool='pena'], [data-tool='lapis']) { cursor: crosshair; } .stage[data-tool='marca'] { cursor: text; } .stage[data-tool='borracha'] { cursor: cell; } .stage.panning { cursor: grabbing; }
+.stage.zoomed { clip-path: inset(0); transition: clip-path var(--slow) var(--ease); }
+/* Ampliada, a página para antes das barras; quando elas somem, ocupa a janela toda. */
+.calm .stage.zoomed { clip-path: inset(calc(var(--above) * -1) 0 calc(var(--below) * -1)); }
+.plane { position: relative; transform-style: preserve-3d; transition: transform var(--slow) var(--ease); }
+.panning .plane { transition: none; }
+.plane > u { position: absolute; width: 0; height: 0; }
+/* A capa acompanha o miolo: sobra só uma aba fina além das folhas (--tl e --tr vêm de book.js). */
+.stage { --board: oklch(var(--board-l) var(--cloth-c) var(--cloth-h)); --board-deep: oklch(calc(var(--board-l) - .1) var(--cloth-c) var(--cloth-h)); }
+.cover {
+  position: absolute; inset: -3px calc(var(--tr) * -1 - 4px) -6px calc(var(--tl) * -1 - 4px); border-radius: 5px; transform: translateZ(-2px);
+  background: linear-gradient(90deg, transparent calc(50% - 14px), var(--board-deep) calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 14px)), var(--board);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px var(--contact), 0 6px 12px -6px var(--contact), 0 28px 44px -28px var(--contact);
+}
+.single .cover { left: -7px; background: linear-gradient(90deg, var(--board-deep), var(--board) 9px); }
+.stack {
+  position: absolute; top: 1px; bottom: -3px; box-shadow: 0 1px 2px var(--drop);
+  background: linear-gradient(var(--deep), rgb(48 38 24 / .1), transparent), repeating-linear-gradient(90deg, var(--edge-c) 0 1.5px, var(--edge-a) 1.5px 2.25px, var(--edge-b) 2.25px 2.5px);
+}
+:is([data-tint='noite'], [data-tint='contraste']) :is(.stack, .face, .sheet) { --edge-a: #3a3932; --edge-b: #1b1a17; --edge-c: #45433b; }
+.stack.l { --deep: 270deg; right: 100%; width: var(--tl); border-radius: 2px 0 0 2px; } .stack.r { --deep: 90deg; left: 100%; width: var(--tr); border-radius: 0 2px 2px 0; }
+.face { position: absolute; top: 0; width: var(--pw); height: 100%; background: var(--paper); overflow: hidden; }
+/* Folhas de baixo: dois fios sob a página. Junto da lombada o papel desce 3 px, como num livro aberto; só a borda, nunca o texto. */
+.face { box-shadow: 0 1px 0 var(--edge-b), 0 2px 0 var(--edge-c), 0 3px 0 var(--edge-a); }
+.face.left { left: 0; border-radius: 2px 5% 5% 2px / 2px 3px 3px 2px; } .face.right { right: 0; border-radius: 5% 2px 2px 5% / 3px 2px 2px 3px; }
+:is(.single, .flat) .face { border-radius: 1px; } .flat .face { box-shadow: none; }
+.single :is(.face.left, .stack.l, .crease) { display: none; }
+.face canvas, .strip canvas { display: block; width: 100%; height: 100%; }
+/* O papel mergulha só junto da lombada, na margem: a curva nunca escurece o texto. */
+.gutter { position: absolute; inset: 0; pointer-events: none; }
+.left .gutter { background: linear-gradient(270deg, rgb(58 44 26 / .2), rgb(58 44 26 / .115) 1.2%, rgb(58 44 26 / .06) 2.6%, rgb(58 44 26 / .025) 4.6%, rgb(58 44 26 / .008) 6.8%, transparent 9%); }
+.right .gutter { background: linear-gradient(90deg, rgb(58 44 26 / .2), rgb(58 44 26 / .115) 1.2%, rgb(58 44 26 / .06) 2.6%, rgb(58 44 26 / .025) 4.6%, rgb(58 44 26 / .008) 6.8%, transparent 9%); }
+[data-tint='noite'] .gutter { filter: brightness(.3); }
+:is(.single, .flat) .gutter, [data-tint='contraste'] .gutter { background: none; }
+/* A fita: gorgorão que dobra sobre a borda de cima e pende na margem de fora. O botão é a área do canto; o <i>, o tecido.
+   Medidas em fração da página, para caber na última tira quando a folha vira. */
+.ribbon { --w: clamp(.875rem, var(--pw, 34rem) * .032, 1.5rem); --in: calc(var(--pw, 34rem) * .02); --over: .4375rem;
+  position: absolute; top: calc(var(--over) * -1); width: calc(var(--w) + 2 * var(--in) + .5rem); height: calc(var(--w) * 3.1 + var(--over) + .5rem); min-width: 0; min-height: 0; padding: 0; border-radius: 0; background: none !important; overflow: clip; cursor: pointer; }
+.ribbon.right { right: 0; } .ribbon.left { left: 0; }
+.ribbon > i { position: absolute; top: 0; width: var(--w); height: calc(var(--w) * 3.1 + var(--over)); opacity: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--w) * .42), 0 100%); transition: opacity var(--fast) var(--ease);
+  background: linear-gradient(rgb(40 14 8 / .3), rgb(255 236 224 / .2) var(--over), transparent calc(var(--over) + 5px)), linear-gradient(90deg, rgb(40 14 8 / .22), transparent 16% 84%, rgb(40 14 8 / .22)), repeating-linear-gradient(rgb(255 240 230 / .07) 0 1px, transparent 1px 3px), var(--ribbon); }
+.ribbon.right > i { right: var(--in); } .ribbon.left > i { left: var(--in); }
+.ribbon[aria-pressed='true'] { filter: drop-shadow(0 1px 1px rgb(48 30 18 / .34)); } .ribbon[aria-pressed='true'] > i { opacity: 1; }
+.ribbon[aria-pressed='false']:not(.spent):hover > i { opacity: .42; } .ribbon[aria-pressed='true']:hover > i { opacity: .86; }
+.ribbon[aria-pressed='false']:focus-visible > i { opacity: .55; } .ribbon:focus-visible { outline-offset: -2px; box-shadow: none; }
+/* Sem mouse não há fita translúcida que avise: o canto volta a ser só papel, e quem marca é o botão da barra. */
+@media (hover: none) and (pointer: coarse) { .ribbon[aria-pressed='false'] { pointer-events: none; } }
+.stage:is([data-tool='pena'], [data-tool='lapis'], [data-tool='marca'], [data-tool='borracha']) .ribbon { pointer-events: none; }
+.single .ribbon.left, [data-view='scroll'] .sheet > .ribbon { display: none; }
+.strip > :has(> .ribbon) { overflow: visible; }
+.sheet > .ribbon { --w: 1.25rem; --in: .875rem; z-index: 1; }
+/* No texto corrido, a página marcada leva a fita ao lado do número. */
+.tied > .folio::before { content: ''; display: inline-block; width: .7rem; height: 1.25rem; margin-right: .5rem; vertical-align: -.3rem; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.crease { position: absolute; top: 0; bottom: 0; left: calc(50% - 2px); width: 4px; background: linear-gradient(90deg, transparent, rgb(48 38 24 / .3), transparent); }
+/* Plano: só as páginas, sem capa nem volume. */
+.flat :is(.cover, .stack) { display: none; }
+.flat .plane { box-shadow: 0 0 0 1px var(--border), 0 14px 30px -18px var(--drop); }
+.flat .crease { left: calc(50% - .5px); width: 1px; background: var(--line); }
+
+.leaf { position: absolute; top: 0; right: 0; width: var(--pw); height: 100%; transform-style: preserve-3d; transform: translateZ(1px); }
+.strip { position: absolute; top: 0; height: 100%; transform-style: preserve-3d; transform-origin: left center; }
+.over, .under { position: absolute; inset: 0 -1px 0 0; backface-visibility: hidden; background: var(--paper); overflow: hidden; }
+.strip > .under { transform: rotateY(180deg); }
+.strip i:not(.ribbon > i) { position: absolute; inset: 0; background: #2a2012; opacity: 0; }
+.cast { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, transparent 12%, rgb(40 30 16 / .5) 50%, transparent 88%); }
+
+.glass { position: absolute; left: 0; top: 0; width: min(20rem, 62vw); aspect-ratio: 1; border-radius: 50%; pointer-events: none; overflow: hidden; box-shadow: 0 0 0 4px var(--board), 0 0 0 5px var(--board-deep), 0 14px 34px -4px var(--contact); }
+.glass canvas { width: 100%; height: 100%; display: block; }
+.stage:has(.glass:not([hidden])) { cursor: none; }
+
+/* ---------- texto ampliado ---------- */
+.sheet { color: var(--ink); background: var(--paper); }
+[data-view='scroll'] > main { padding-block: 5rem 8rem; padding-left: calc(var(--lead) + var(--s4)); }
+[data-view='scroll'] .sheet { width: min(100%, calc(var(--width) + 2 * var(--margin))); margin: auto; padding: 3rem var(--margin) 4rem; }
+/* A margem acompanha a letra: folha e coluna crescem juntas, como num livro. */
+.sheet { --margin: clamp(1.25rem, min(3.4em, 6vw), 5.5rem); font: 400 var(--size)/var(--leading) var(--read); border-radius: var(--r-book); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rule) 26%, transparent), 0 1px 2px var(--drop), 0 20px 44px -28px var(--contact); }
+.text { font: 400 var(--size)/var(--leading) var(--read); letter-spacing: var(--letter); max-width: var(--width); margin: auto; overflow-wrap: break-word; hanging-punctuation: first; }
+.text section { content-visibility: auto; contain-intrinsic-size: auto 1600px; padding-inline: .5rem; margin-inline: -.5rem; }
+.folio { font: var(--fs-meta) var(--ui); letter-spacing: 0; color: var(--soft); padding: 1.5em 0 1em; text-align: right; user-select: none; }
+
+/* Hierarquia: tamanho e espaço antes de peso. Os títulos crescem menos que o
+   texto, para uma letra de 48 px não virar um título de 80. */
+.b { margin: 0 0 calc(var(--leading) * .45em); text-wrap: pretty; }
+.b:is(.h1, .h2, .h3) { font-weight: 600; line-height: 1.25; letter-spacing: 0; text-wrap: balance; }
+.b.h1 { font-size: calc(.95em + .75rem); margin: 1.1em 0 .8em; }
+.b.h2 { font-size: calc(.97em + .3rem); margin: 1.5em 0 .5em; }
+.b.h3 { font-size: 1.03em; margin: 1.4em 0 .4em; }
+.b:is(.h1, .h2) + .b:is(.h2, .h3) { margin-top: .6em; }
+.no, .b.num { font-weight: 400; color: var(--soft); }
+.b.num { font-size: .9em; line-height: 1.4; margin: 1.6em 0 .3em; } .b.num + .h1, .b.num + .h2 { margin-top: 0; }
+.b.li { padding-left: calc(1.5em + var(--deep, 0) * 1.4em); text-indent: -1.5em; margin-bottom: .4em; }
+.b.li:has(+ .b:not(.li)) { margin-bottom: calc(var(--leading) * .45em); }
+.b[data-level='1'] { --deep: 1; } .b[data-level='2'] { --deep: 2; } .b[data-level='3'] { --deep: 3; }
+.mk { display: inline-block; min-width: 1.5em; text-indent: 0; color: var(--soft); font-variant-numeric: tabular-nums; white-space: pre; }
+.b.quote { margin: 1.1em 0; padding-left: 1.25em; border-left: 2px solid var(--line); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.b.cap { font-size: .88em; line-height: 1.5; color: var(--soft); margin: .2em 0 1.5em; } .b.cap:has(+ :is(.figure, .code)) { margin: 1.2em 0 .5em; }
+.b.small, .b.note { font-size: .82em; line-height: 1.55; color: var(--soft); }
+.b.note { margin-bottom: .5em; } .b:not(.note) + .note::before, .figure + .note::before { content: ''; display: block; width: 5rem; height: 1px; margin: 1em 0 .7em; background: var(--line); }
+.b.note:has(+ :not(.note)) { margin-bottom: 1.6em; }
+.text :is(sup, sub) { font-size: .7em; line-height: 0; letter-spacing: 0; }
+.text :is(code, .code) { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-variant-ligatures: none; letter-spacing: 0; }
+.text code { font-size: .88em; padding: .08em .28em; border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* O recuo do código é conteúdo: linhas compridas quebram, mas nada é cortado. */
+.b.code { font-size: .8em; line-height: 1.55; margin: .6em 0 1.4em; padding: .9em 1.1em; border-radius: var(--r-s); background: color-mix(in srgb, var(--ink) 5%, transparent); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: wrap; tab-size: 4; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.b.code:has(+ .cap) { margin-bottom: .6em; }
+.text a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.text a:hover { text-decoration-color: currentColor; }
+.lost { font: var(--fs-meta)/1.5 var(--ui); letter-spacing: 0; color: var(--soft); margin: 0 0 1em; } .lost button { min-height: 2.5rem; padding: 0 var(--s1); text-decoration: underline; text-underline-offset: .2em; }
+.figure { margin: 1.4em 0; } .figure:has(+ .cap) { margin-bottom: .5em; } .cap + .figure { margin-top: 0; }
+.figure p { font: .875rem/1.4 var(--ui); letter-spacing: 0; color: var(--soft); margin: .4rem 0 0; }
+.figure:has(+ .cap) p { display: none; }
+.figure.math { margin: 1em 0; }
+.fig { display: block; width: 100%; padding: 0; min-height: 0; border-radius: 0; background: #fff !important; cursor: zoom-in; box-shadow: 0 0 0 1px var(--line); }
+.math .fig { margin-inline: auto; }
+/* Tabela, equação e desenho fazem parte do texto: sem moldura, no papel da folha. */
+.fig.flat { background: var(--paper) !important; box-shadow: none; }
+.fig canvas { display: block; width: 100%; height: 100%; }
+/* Só o texto recortado (tabela, equação) recebe a cor do papel; figuras ficam isoladas dela. */
+.fig { isolation: isolate; forced-color-adjust: none; }
+:root:not([data-tint='noite'], [data-tint='contraste']) .fig.flat canvas { mix-blend-mode: multiply; }
+/* Dica ou aviso com selo ao lado. */
+.b.tip { font-size: .95em; padding-left: 4.4em; } .b.tip + .b:not(.tip), .b.tip + .figure { clear: left; }
+.figure.stamp { float: left; width: 3.4em; margin: .2em 0 .4em; break-inside: avoid; } .stamp .fig { box-shadow: none; cursor: auto; }
+/* Chamada de nota: letra pequena, área de toque não. */
+.ref { position: relative; text-decoration: none !important; } .ref::after { content: ''; position: absolute; inset: 0 -.45em; min-width: 24px; }
+.ref sup { padding-inline: .12em; border-bottom: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); } .ref:is(:hover, [aria-expanded='true']) sup { background: color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 3px; }
+.notice { font: 1.125rem/1.5 var(--ui); letter-spacing: 0; padding: 1rem 1.25rem; border: 2px solid var(--line); border-radius: .5rem; }
+.text :focus-visible { outline-color: var(--ink); }
+
+[data-c='y'] { --pen: var(--hl-y); } [data-c='g'] { --pen: var(--hl-g); } [data-c='p'] { --pen: var(--hl-p); } [data-c='b'] { --pen: var(--hl-b); }
+mark { color: #1c130a; background: color-mix(in srgb, var(--pen) var(--a, 100%), transparent); padding: .1em 0; cursor: pointer; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:is([data-tint='noite'], [data-tint='contraste']) mark { background: var(--pen); }
+mark.has-note::after { content: ''; display: inline-block; width: .5em; height: .5em; margin: 0 .2em; border-radius: 50%; background: #1c130a; }
+::selection { background: color-mix(in srgb, var(--accent) 45%, var(--paper)); color: var(--ink); }
+::highlight(fala) { background-color: #f0cf8c; color: #1c130a; }
+::highlight(busca) { background-color: #f0b884; color: #1c130a; }
+
+[data-guide='paragraph'] .b, [data-guide='paragraph'] .figure { opacity: .32; transition: opacity .2s; }
+[data-guide='paragraph'] :is(.b, .figure):is(.current, :hover, :focus-within) { opacity: 1; }
+.ruler { display: none; }
+[data-guide='ruler'] .reader:not([data-view='livro']) .ruler {
+  display: block; position: fixed; inset-inline: 0; top: calc(var(--y) - var(--size) * var(--leading) * 1.25); height: calc(var(--size) * var(--leading) * 2.5);
+  pointer-events: none; z-index: 2; box-shadow: 0 0 0 200vmax rgb(12 6 2 / .5); border-block: 2px solid var(--accent);
+}
+
+[data-view='pages'] > main { height: 100dvh; padding: calc(var(--bar) + var(--s2)) calc(var(--side) + var(--s5)) calc(var(--foot) + var(--s2)) calc(var(--lead) + var(--s5)); overflow: hidden; display: grid; justify-items: center; }
+.reader[data-view='pages'][data-immersion='completo']:has(.player:not([hidden])) > main { padding-bottom: 9.5rem; }
+[data-view='pages'] .sheet { position: relative; height: 100%; min-height: 0; max-height: 72rem; align-self: center; width: min(100%, calc(var(--width) + 2 * var(--margin))); padding: clamp(1.5rem, 5.5vh, 3.75rem) var(--margin) clamp(1.25rem, 4.5vh, 3rem); }
+/* cqh: figuras medem a altura útil da folha, não a da janela. */
+[data-view='pages'] .text { height: 100%; max-width: none; margin: 0; overflow: hidden; container-type: size; }
+[data-view='pages'] .part { display: none; height: 100%; column-width: 100vw; column-gap: 48px; column-fill: auto; orphans: 2; widows: 2; }
+[data-view='pages'] .part.open { display: block; }
+[data-view='pages'] .text section { margin: 0; padding: 0; content-visibility: visible; contain-intrinsic-size: none; }
+[data-view='pages'] .folio { display: none; }
+[data-view='pages'] .part > :first-child > .folio + * { margin-top: 0; }
+[data-view='pages'] :is(.b.h1, .b.h2, .b.h3, .b.num) { break-after: avoid; break-inside: avoid; }
+[data-view='pages'] :is(.figure, .code):has(+ .cap), [data-view='pages'] .cap:has(+ :is(.figure, .code)) { break-after: avoid; }
+[data-view='pages'] :is(.figure, .cap, .lost, .code.short) { break-inside: avoid; }
+[data-view='pages'] .fig { width: min(100%, 58cqh * var(--ratio)); }
+[data-view='pages'] .whole .fig { width: min(100%, (100cqh - 2.5rem) * var(--ratio)); }
+
+/* Fora do Completo a folha só vai para o centro da janela: com outro tamanho, a paginação mudaria. */
+[data-view='pages'] .sheet { transition: translate 360ms var(--soft-ease); }
+.reader[data-view='pages']:not([data-immersion='completo']) .sheet { translate: 0 calc((var(--foot) - var(--bar)) / 2); }
+
+.flip-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: inherit; }
+.flip-layer .leaf { inset: 0; width: auto; height: auto; transform-origin: left center; transform: none; padding: inherit; }
+.flip-layer :is(.front, .back, .under) { position: absolute; inset: 0; background: var(--paper); padding: inherit; box-shadow: 0 0 0 1px var(--line); }
+.front, .back { backface-visibility: hidden; }
+.flip-layer .back { transform: rotateY(180deg); background: linear-gradient(to left, color-mix(in srgb, var(--paper) 72%, #000), var(--paper) 35%); }
+.front > i { position: absolute; inset: 0; opacity: 0; background: linear-gradient(to right, #1d0d02, transparent 60%); }
+
+
+/* ---------- luz ---------- */
+/* Por padrão a figura fica com as cores do PDF; ligada, recebe a mesma luz do papel. */
+[data-figlight] .fig:not(.flat) { background: var(--glow, #fff) !important; } [data-figlight] .fig:not(.flat) canvas { mix-blend-mode: multiply; }
+.scene-box { display: grid; gap: var(--s3); }
+.scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3) .625rem; }
+.scenes label { display: grid; justify-items: center; align-content: start; gap: .625rem; font-size: var(--fs-cap); line-height: 1.3; }
+.scenes i { position: relative; width: 100%; height: 4.5rem; border-radius: var(--r-s); background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--fast) var(--ease); }
+/* A folha sob a luz de cada ambiente, com as cores calculadas para o papel em uso. */
+.scenes i::before { content: ''; position: absolute; inset: 16% 20% 0; border-radius: 1px 1px 0 0; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 8px) 50% 11px / 64% 34px no-repeat, var(--paper); }
+.scenes label:hover i { outline-color: var(--rule); } .scenes label:has(:checked) { font-weight: 650; }
+.scenes label:has(:checked) i { outline-color: var(--accent); }
+.scene-note { color: var(--muted); font-size: var(--fs-meta); min-height: 1.45em; }
+.darker { margin-left: calc(var(--s3) * -1); color: var(--text); }
+.swatch { padding: var(--s4) 1.125rem; border-radius: var(--r-book); background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rule) 26%, transparent); font: 400 1.0625rem/1.6 var(--read); }
+.swatch b { display: block; margin-bottom: .25rem; font-weight: 600; } .swatch mark { cursor: auto; }
+.rest-box { padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.rest-box details p { margin-top: var(--s2); color: var(--muted); font-size: var(--fs-meta); }
+/* Convite, não alarme: aparece devagar no canto, sem escurecer nada nem tirar o foco. */
+.rest-card { position: fixed; right: calc(var(--side) + var(--s5)); bottom: calc(var(--foot) + var(--s4)); z-index: 7; width: min(19rem, calc(100vw - 2rem)); padding: var(--s4) var(--s5) var(--s2); border-radius: var(--r-m); background: var(--elevated); color: var(--text); box-shadow: var(--lift); transition: opacity 1.2s var(--ease); }
+@starting-style { .rest-card { opacity: 0; } }
+.rest-card b { font-weight: 600; } .rest-card p { margin: var(--s1) 0 var(--s1); color: var(--muted); } .rest-card div { display: flex; gap: var(--s2); margin-left: calc(var(--s3) * -1); }
+
+/* ---------- nota de rodapé ---------- */
+#footnote { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 24px)); max-height: min(60vh, 26rem); overflow: auto; padding: var(--s3) var(--s5) var(--s4); border: 1px solid var(--border); border-radius: var(--r-m); background: var(--elevated); color: var(--text); box-shadow: var(--lift); }
+#footnote:focus { outline: none; } #footnote .headed { margin: 0; } #footnote .headed .icon { margin-right: calc(var(--s3) * -1); }
+#footnote p { margin: 0; font: 400 clamp(1rem, calc(var(--size) * .8), 1.75rem)/1.55 var(--read); letter-spacing: var(--letter); overflow-wrap: anywhere; } #footnote p a { color: inherit; text-underline-offset: .18em; }
+#footnote .reset { margin-left: calc(var(--s3) * -1); }
+
+/* ---------- conteúdo dos painéis ---------- */
+aside.lead { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--border); } aside.lead[hidden] { translate: -1rem 0; }
+@starting-style { aside.lead:not([hidden]) { opacity: 0; translate: -1rem 0; } }
+aside.lead { overflow-x: hidden; } aside.lead > header { flex-wrap: wrap; height: auto; padding-top: .625rem; margin-bottom: -.5rem; }
+.tabs { flex: 1 0 100%; display: flex; gap: clamp(var(--s2), var(--panel) * .23 - 3.9rem, var(--s5)); margin: var(--s1) 0 0; padding-right: var(--edge); border-bottom: 1px solid var(--border); }
+.tabs button { position: relative; min-width: 0; padding: 0; gap: .375rem; border-radius: 0; background: none; font-weight: var(--w-text); color: var(--muted); white-space: nowrap; } .tabs button:hover:not(:disabled) { background: none; color: var(--text); }
+.tabs small { font-size: var(--fs-cap); color: var(--muted); font-variant-numeric: tabular-nums; } .tabs small:empty { display: none; }
+.tabs button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent); scale: 0 1; transition: scale var(--slow) var(--ease); }
+.tabs [aria-selected='true'] { color: var(--text); font-weight: 600; } .tabs [aria-selected='true']::after { scale: 1; }
+@media (min-width: 1024px) and (max-width: 1139px) { .tabs { gap: var(--s2); padding-right: 0; justify-content: space-between; } .tabs button { font-size: .875rem; } }
+.tab { display: grid; gap: 1.25rem; min-width: 0; }
+@starting-style { .tab { opacity: 0; } } .tab { transition: opacity var(--slow) var(--ease); }
+aside :is(.toc, .hits, .notes) { font-size: 1rem; }
+aside :where(:not(.marks)) > li > button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); text-align: left; padding: var(--s2) var(--s2); line-height: 1.4; font-weight: var(--w-text); overflow-wrap: anywhere; }
+aside :where(:not(.marks)) > li > button > span { min-width: 0; } aside small { font-variant-numeric: tabular-nums; }
+aside :is(.toc, .hits) { margin-inline: calc(var(--s2) * -1); }
+.toc .h1 button { font: var(--w-serif) var(--fs-name)/1.4 var(--serif); } .toc .h2 { padding-left: var(--s4); } .toc .h3 { padding-left: var(--s6); }
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: var(--s1); }
+.pages li > button { justify-content: center; box-shadow: inset 0 0 0 1px var(--border); }
+.hits li + li { border-top: 1px solid var(--border); } .hits b { background: #f0b884; color: #1c130a; font-weight: inherit; }
+.notes { display: grid; } .notes li { border-left: 3px solid var(--pen); } .notes li + li { margin-top: var(--s3); }
+.notes li > button { display: grid; gap: var(--s1); justify-content: stretch; padding-left: var(--s3); border-radius: 0 var(--r-s) var(--r-s) 0; }
+.notes q { quotes: none; white-space: pre-line; font-family: var(--serif); } .notes p { font-weight: var(--w-label); white-space: pre-line; }
+.type, .presets { display: grid; gap: var(--s4); } .headed { display: flex; align-items: center; justify-content: space-between; min-height: var(--target); margin-block: -.5rem; }
+.reset { margin-right: calc(var(--s3) * -1); color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.presets > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+.presets button { display: grid; justify-items: start; gap: 1px; min-height: 3.75rem; padding: var(--s2) var(--s3); text-align: left; justify-content: start; background: color-mix(in srgb, var(--tone) 38%, transparent); } .presets button:hover { background: color-mix(in srgb, var(--tone) 75%, transparent); }
+.presets b { font-weight: var(--w-label); } .presets [aria-pressed='true'] { background: var(--tone); box-shadow: inset 0 0 0 2px var(--accent); }
+.wide { width: 100%; } aside > .wide { padding-block: var(--s1); }
+summary { display: flex; align-items: center; min-height: var(--target); cursor: pointer; font-weight: var(--w-label); }
+summary::before { content: ''; width: .45rem; height: .45rem; margin: 0 var(--s3) 0 1px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; rotate: -45deg; transition: rotate var(--fast); } details[open] summary::before { rotate: 45deg; }
+aside details { padding-top: var(--s4); border-top: 1px solid var(--border); }
+dl { display: grid; gap: var(--s3); padding-top: var(--s2); }
+dl div { display: grid; grid-template-columns: 7.75rem 1fr; gap: var(--s3); align-items: baseline; } dt { white-space: nowrap; } dd { color: var(--text); }
+kbd { display: inline-block; min-width: 1.625rem; padding: 0 .4375rem; border-radius: 5px; background: var(--tone); font: var(--w-label) var(--fs-meta)/1.625rem var(--ui); text-align: center; }
+
+@media (max-width: 1240px) { .dock .swap span { display: none; } .group + .group::before { margin-inline: var(--s2); } }
+/* Janela média: o painel cobre as barras, mas o livro continua inteiro e centrado ao lado. */
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .reader:not([data-panel='']) .stage { right: var(--panel); }
+  .reader:not([data-panel=''])[data-view] > main { padding-right: calc(var(--panel) + var(--s5)); }
+  .reader:is([data-panel='sumario'], [data-panel='marcadores'], [data-panel='notas'])[data-view] { & .stage { right: 0; left: var(--panel); } & > main { padding-right: var(--s5); padding-left: calc(var(--panel) + var(--s5)); } }
+}
+@media (max-width: 1099px) { .reader:not([data-panel=''])[data-panel] { --side: 0rem; --lead: 0rem; } .lens-button { display: none; } }
+@media (max-width: 860px) {
+  .zoom { display: none; } .reader .title { display: none; } .top { grid-template-columns: auto auto; justify-content: space-between; padding: 0 var(--s1); }
+  .top nav { gap: 0; }
+}
+@media (max-width: 720px) {
+  [data-dock='full'] > .dock, .reader:not([data-dock]) > .dock { width: calc(100vw - 1rem); justify-content: space-between; padding: 0 var(--s1); }
+  .group + .group::before { margin-inline: 2px; } .dock .number { min-width: 2.5rem; font-size: var(--fs-meta); } .dock .turn button { min-width: 2.25rem; padding-inline: 0; }
+  .dock .tool { width: 2.25rem; min-width: 2.25rem; } .reader .art svg { width: 2.5rem; height: 4.5rem; } .art { bottom: -1.5rem; } .dock .steps button { min-width: 2.125rem; padding: 0; } .dock .steps button:last-child, .dock .mode .book-only { display: none; }
+  .progress { padding: 0 var(--s4); }
+  .reader:not([data-view='livro']) .dock .number { min-width: 7rem; font-size: .9375rem; }
+  [data-view='pages'] > main { padding: 3.75rem var(--s4) var(--foot) var(--s2); }
+  .player { width: calc(100vw - 1rem); } .player select { max-width: 7.5rem; }
+}
+@media (pointer: coarse) { .reader { --target: 2.75rem; } }
+
+.unkept { display: block; color: var(--muted); font: var(--w-text) .875rem/1.3 var(--ui, inherit); }

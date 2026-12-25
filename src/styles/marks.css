@@ -1,0 +1,30 @@
+/* No menu da fita, a página já marcada tem a fita cheia. */
+.menu .on svg { color: var(--ribbon); fill: var(--ribbon); }
+
+/* A lista de marcadores, igual no painel do leitor e na janela da biblioteca. */
+.mark-box, .mark-tools, .marks, .tab { grid-template-columns: minmax(0, 1fr); }
+.mark-box { display: grid; gap: var(--s4); min-width: 0; }
+.mark-tools { display: grid; gap: var(--s3); }
+.marks { display: grid; margin-inline: calc(var(--s2) * -1); }
+.marks li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; content-visibility: auto; contain-intrinsic-size: auto 5rem; border-radius: var(--r-s); transition: background-color var(--fast) var(--ease); }
+.marks li + li::before { content: ''; position: absolute; inset: 0 var(--s2) auto 2.375rem; height: 1px; background: color-mix(in srgb, var(--border) 70%, transparent); }
+.marks li:has(.to:hover) { background: var(--hover); }
+.marks .to { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr); gap: var(--s3); align-items: start; justify-content: stretch; width: 100%; padding: .75rem 0 .75rem var(--s2); text-align: left; background: none; } .marks button:focus-visible { outline-offset: -2px; box-shadow: none; }
+.marks .to > svg { width: 1.125rem; height: 1.375rem; margin-top: .0625rem; color: var(--ribbon); fill: color-mix(in srgb, var(--ribbon) 22%, transparent); stroke-width: 1.4; transition: fill var(--slow) var(--ease); }
+.marks .to > span { display: grid; min-width: 0; font-weight: var(--w-text); }
+.marks b { font: var(--w-serif) var(--fs-name)/1.35 var(--serif); font-variant-numeric: lining-nums; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.marks .to > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; }
+.marks small { line-height: 1.45; }
+.marks .more { padding: 0; min-width: 2.25rem; color: var(--muted); } .marks .more:is(:hover, [aria-expanded='true']) { color: var(--text); }
+/* A página aberta agora: a fita se enche e o nome firma. */
+.marks [aria-current] { background: color-mix(in srgb, var(--tone) 55%, transparent); } .marks [aria-current] .to > svg { fill: var(--ribbon); } .marks [aria-current] b { font-weight: 650; }
+.mark-blank { display: grid; justify-items: center; gap: var(--s1); padding: 2.5rem var(--s4); text-align: center; }
+.mark-blank svg { width: 2rem; height: 2.5rem; margin-bottom: var(--s2); color: var(--ribbon); stroke-width: 1.1; }
+.mark-blank b { font: var(--w-serif) 1.1875rem/1.35 var(--serif); } .mark-blank p { max-width: 17rem; color: var(--muted); text-wrap: balance; }
+
+.marks-of { width: min(34rem, calc(100vw - 1.5rem)); max-height: min(44rem, calc(100dvh - 3rem)); padding: 0; overflow: hidden; }
+.marks-of[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.marks-of > header { display: flex; justify-content: space-between; align-items: start; gap: var(--s4); padding: var(--s5) var(--s3) var(--s4) var(--s5); }
+.marks-of > header > div { min-width: 0; } .marks-of h2 { font: var(--w-serif) var(--fs-title)/1.25 var(--serif); }
+.marks-of header p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 400 var(--fs-name)/1.5 var(--serif); color: var(--muted); } .marks-of header span { color: var(--muted); font-size: .9375rem; }
+.marks-of .mark-box { align-content: start; padding: 0 var(--s5) var(--s5); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--rule) 55%, transparent) transparent; }
