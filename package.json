@@ -1,0 +1,48 @@
+{
+  "name": "wellread",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A thoughtfully designed personal library and immersive reading experience.",
+  "keywords": [
+    "pdf",
+    "reader",
+    "library",
+    "reading",
+    "books",
+    "local-first"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brun0santos/wellread.git"
+  },
+  "bugs": "https://github.com/brun0santos/wellread/issues",
+  "homepage": "https://github.com/brun0santos/wellread#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "assets": "node scripts/copy-assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && vite build",
+    "start": "npm run build && vite preview --port 4173 --open",
+    "test": "node --test test/*.test.js",
+    "brand": "node scripts/make-brand.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "audit": "npm audit --audit-level=moderate"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/lexend": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/opendyslexic": "^5.3.1",
+    "pdfjs-dist": "^6.5.438",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "vite": "^8.4.5"
+  }
+}

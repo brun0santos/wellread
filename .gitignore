@@ -1,0 +1,17 @@
+# Dependencies and builds
+node_modules/
+dist/
+.vercel/
+
+# Copied from node_modules by `npm run assets`
+public/pdfjs/
+public/licenses/
+
+# Test output
+test-results/
+playwright-report/
+
+# Local files
+.env*
+*.log
+.DS_Store
