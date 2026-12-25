@@ -99,7 +99,9 @@ test('PDF grande é importado e aberto aos pedaços', async ({ page }) => {
     i.files = d.files;
     i.dispatchEvent(new Event('change'));
   }, [buffer.subarray(0, buffer.indexOf(Buffer.alloc(64, 7))).toString('base64'), buffer.subarray(buffer.lastIndexOf(Buffer.alloc(64, 7)) + 64).toString('base64'), 45 * 1024 * 1024]);
-  await expect(page.locator('.reader')).toBeAttached({ timeout: 40000 });
+  await expect(page.locator('main.library:not(.bare) .shelves [data-id]')).toHaveCount(1, { timeout: 40000 });
+  await open(page);
+  await expect(page.locator('.reader')).toBeAttached();
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.biggest)).toBeLessThan(9 * 1024 * 1024);
   const s = await stored(page);
@@ -184,8 +186,8 @@ test('vincular: lê o original sem copiar, percebe mudança e sumiço', async ({
   await page.evaluate((b) => window.original(b).then(() => 1), makePdf({ pages: 2 }).toString('base64'));
   await page.getByRole('button', { name: 'Outros modos de abrir' }).click();
   await page.getByRole('menuitem', { name: /Vincular arquivo local/ }).click();
-  await expect(page.locator('.reader')).toBeAttached();
-  await home(page);
+  await expect(page.locator('main.library:not(.bare) .shelves [data-id]')).toHaveCount(1);
+  await expect(page.locator('html.arriving')).toHaveCount(0);
   let s = await stored(page);
   expect(s.files[0].where).toBe('link'); expect(s.opfs).toEqual([]);
   // O navegador esqueceu a autorização: explica antes de pedir.

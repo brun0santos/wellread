@@ -76,9 +76,13 @@ export const test = base.extend({
   }, { auto: true }],
 });
 
-/** Importa pela interface e volta à biblioteca. */
+/** Importa pela interface e espera a leitura. O primeiro livro de uma biblioteca vazia vai para a estante, e daí é aberto. */
 export async function add(page, files, input = '#file') {
+  await expect(page.locator('.welcome, .shelves, .theatre, .reader').first()).toBeAttached();
+  const empty = input === '#file' && await page.locator('.welcome').count();
   await page.locator(input).setInputFiles(files);
+  const placed = page.locator('main.library:not(.bare) .shelves [data-id]');
+  if (empty) { await expect(placed.first()).toBeVisible({ timeout: 12000 }); await expect(page.locator('html.arriving')).toHaveCount(0); await open(page); }
   await expect(page.locator('.reader')).toBeAttached({ timeout: 12000 });
 }
 export async function home(page) { await page.evaluate(() => { location.hash = '#/'; }); await expect(page.locator('main.library')).toBeVisible(); }

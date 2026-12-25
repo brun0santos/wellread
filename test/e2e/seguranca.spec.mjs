@@ -43,6 +43,8 @@ test('senha de PDF: só na memória, a não ser que a pessoa peça', async ({ pa
   await page.locator('#file').setInputFiles({ name: 'fechado.pdf', mimeType: 'application/pdf', buffer: lockedPdf(pass) });
   await give();
   await box.locator('button.primary').click();
+  await expect(books(page)).toHaveCount(1);
+  await open(page);
   await expect(page.locator('.reader')).toBeAttached({ timeout: 12000 });
   await page.waitForTimeout(800);
   await expect(box).toHaveCount(0); // a mesma visita não pergunta de novo
