@@ -9,6 +9,7 @@ import '@fontsource/opendyslexic/400-italic.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/library.css';
+import './styles/welcome.css';
 import './styles/gallery.css';
 import './styles/spines.css';
 import './styles/room.css';
@@ -22,11 +23,13 @@ import { plainFields, looksLikePdf } from './safe.js';
 import { stayOffline } from './offline.js';
 import { h, toast, ask } from './ui.js';
 import { headings, outline, chapterOf, wordsBefore, minutesLeft, stateOf, STATES, cleanAuthor } from './catalog.js';
-import { renderLibrary, currentShelf } from './library.js';
+import { renderLibrary, currentShelf, inRoom } from './library.js';
 import { apply } from './settings.js';
 import { NAME } from './brand.js';
 import { describe, oldTitle } from './names.js';
 import { FORMAT } from './format.js';
+import { DEMO, enterDemo, dropPrefs, goHome } from './place.js';
+import { plant, phantom } from './decor.js';
 import { remapper } from './remap.js';
 
 // O leitor e o pdf.js não são necessários para mostrar a biblioteca: vêm em segundo plano, logo depois dela.
@@ -149,13 +152,62 @@ async function slim(docs) {
   } finally { slimming = false; }
 }
 
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const stopButton = (onStop) => onStop && h('button', { onclick: (e) => { e.target.disabled = true; onStop(); } }, 'Cancelar');
 /** Enquanto um PDF é preparado: um livro na prateleira que se enche aos poucos. */
 function progress(onStop) {
-  const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Preparo do livro' }), label = h('p', { role: 'status' }, 'Abrindo o arquivo');
-  const book = h('span', { class: 'filling', 'aria-hidden': 'true' }, h('i'));
-  const cover = h('div', { class: 'working' }, h('div', {}, h('div', { class: 'first-shelf' }, book), label, bar, onStop && h('button', { onclick: (e) => { e.target.disabled = true; onStop(); } }, 'Cancelar')));
+  const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Preparo do livro' }), label = h('p', { role: 'status' }, 'Abrindo o arquivo'), book = phantom();
+  const cover = h('div', { class: 'working' }, h('div', {}, h('div', { class: 'first-shelf' }, book), label, bar, stopButton(onStop)));
   document.body.append(cover);
   return { set: (text, value) => { label.textContent = text; bar.value = value; book.style.setProperty('--done', value); }, close: () => cover.remove() };
+}
+/** O mesmo na biblioteca vazia: quem se enche é o livro que já estava na tela, e as palavras dão lugar ao andamento. */
+function firstBook(onStop) {
+  const box = document.querySelector('.welcome'), book = box?.querySelector('.phantom');
+  if (!book) return progress(onStop);
+  const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Preparo do livro' }), label = h('p', { role: 'status' }, 'Abrindo o arquivo');
+  const doing = h('div', { class: 'doing' }, label, bar, stopButton(onStop));
+  box.classList.remove('enter'); box.classList.add('busy'); box.append(doing);
+  for (const el of box.querySelectorAll('.words, .pillars, .first-book')) el.inert = true;
+  return {
+    set: (text, value) => { label.textContent = text; bar.value = value; book.style.setProperty('--done', value); },
+    close: () => { box.classList.remove('busy'); book.style.removeProperty('--done'); doing.remove(); for (const el of box.querySelectorAll('[inert]')) el.inert = false; },
+  };
+}
+/** Da tela inicial para a biblioteca: o livro translúcido ganha a capa e vai para o lugar dele na estante. */
+async function arrive(id) {
+  const book = document.querySelector('.welcome .phantom');
+  if (!book || inRoom() || still.matches || !document.startViewTransition || document.hidden) { await home(); return welcomed(id); }
+  const src = id && await Promise.race([covers.load(id, true), new Promise((ok) => setTimeout(ok, 600))]).catch(() => null);
+  if (src) {
+    const img = h('img', { src, alt: '' });
+    await Promise.race([img.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 400))]);
+    book.querySelector('.front').append(img);
+    book.classList.add('real');
+    await new Promise((ok) => setTimeout(ok, 520));
+  }
+  const front = book.querySelector('.front');
+  if (id) front.style.viewTransitionName = `livro-${id}`;
+  document.documentElement.classList.add('arriving');
+  let there;
+  const t = document.startViewTransition(async () => {
+    await home();
+    there = id && app.querySelector(`.shelves [data-id="${id}"]`);
+    there = there?.querySelector('.volume') || there;
+    if (!there) return;
+    there.style.viewTransitionName = `livro-${id}`;
+    for (let k = 0; k < 20 && !there.querySelector('img')?.complete; k++) await new Promise((ok) => setTimeout(ok, 16)); // a capa vem do banco
+  });
+  t.ready.catch(() => {});
+  await t.finished.catch(() => {});
+  document.documentElement.classList.remove('arriving');
+  if (there) there.style.viewTransitionName = '';
+  welcomed(id);
+}
+/** Quem usa teclado ou leitor de tela continua no livro que acabou de chegar. */
+function welcomed(id) {
+  const el = id && app.querySelector(`.shelves [data-id="${id}"]`);
+  (el?.matches('a, button, [tabindex]') ? el : el?.querySelector('a, button'))?.focus({ preventScroll: true });
 }
 
 // Documentos preparados por uma versão antiga são refeitos; notas e posição
@@ -234,7 +286,7 @@ async function importFile(file, status, { shelf = '', handle, signal } = {}) {
       } catch (e) { await vault.removeBook(id).catch(() => {}); throw e; }
     });
   } finally { close(); }
-  navigator.storage?.persist?.().catch(() => {});
+  if (!DEMO) navigator.storage?.persist?.().catch(() => {});
   return id;
 }
 
@@ -242,6 +294,7 @@ async function importFile(file, status, { shelf = '', handle, signal } = {}) {
 
 let session = null;
 async function openPrivate(file) {
+  if (DEMO) return notHere();
   if (opening) return;
   opening = true;
   const stop = new AbortController(), wait = progress(() => stop.abort());
@@ -274,15 +327,17 @@ const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 /** Recebe [{ file, shelf }]. Um só arquivo abre direto; vários são guardados enquanto a pessoa usa a biblioteca. */
 let opening = false;
 async function openFiles(entries, fromFolder = false) {
+  if (DEMO) return notHere();
   const list = entries.filter((x) => isPdf(x.file));
   if (!list.length) return toast(fromFolder ? 'Não há PDFs nessa pasta.' : 'Este arquivo não é um PDF. Escolha um arquivo que termine em .pdf.');
   if (list.length > 1 || queue.running) return queue.add(list);
   if (opening) return;
   opening = true;
-  const stop = new AbortController(), wait = progress(() => stop.abort()), { file, shelf, handle } = list[0];
+  const first = !(await db.keys('docs')).length, stop = new AbortController(), wait = (first ? firstBook : progress)(() => stop.abort()), { file, shelf, handle } = list[0];
   try {
     const id = await importFile(file, wait.set, { shelf, handle, signal: stop.signal });
-    location.hash = `#/ler/${id}`;
+    // O primeiro livro inaugura a estante; os outros abrem direto na leitura.
+    if (first && library) { await arrive(id); toast('Seu primeiro livro está na estante.'); } else location.hash = `#/ler/${id}`;
   } catch (e) {
     failed(e, file);
     refresh();
@@ -399,11 +454,17 @@ async function walk(entry, shelf = '') {
 }
 
 const drop = document.getElementById('drop');
-addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); drop.hidden = false; } });
-addEventListener('dragleave', (e) => { if (!e.relatedTarget) drop.hidden = true; });
+/** Na biblioteca vazia quem responde é o livro da prateleira; no resto do aplicativo, um aviso cobre a tela. */
+function hover(over) {
+  const box = document.querySelector('.welcome:not(.busy)');
+  box?.classList.toggle('near', over);
+  drop.hidden = !over || !!box;
+}
+addEventListener('dragover', (e) => { if (!DEMO && e.dataTransfer?.types.includes('Files')) { e.preventDefault(); hover(true); } });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) hover(false); });
 addEventListener('drop', (e) => { if (!e.dataTransfer?.files.length) return; 
   e.preventDefault();
-  drop.hidden = true;
+  hover(false);
   const entries = [...e.dataTransfer.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
   if (!entries.some((x) => x.isDirectory)) return openFiles(loose(e.dataTransfer.files));
   Promise.all(entries.map((x) => walk(x))).then((all) => openFiles(all.flat(), true))
@@ -424,7 +485,7 @@ async function home(back = false) {
   const files = vault.present(), docs = tidyDocs(await db.all('docs')), soon = await Promise.race([files, new Promise((ok) => setTimeout(ok, 24))]);
   if (location.hash.startsWith('#/ler/')) return;
   closeView();
-  const mine = library = renderLibrary(app, { docs, missing: soon ? lacking(docs, soon) : new Set(), back, addFiles: choose, addFolder: chooseFolder, addLink: canLink && linkFiles, addPrivate: () => privateInput.click(), reload: refresh });
+  const mine = library = renderLibrary(app, { docs, missing: soon ? lacking(docs, soon) : new Set(), back, addFiles: choose, addFolder: chooseFolder, addLink: canLink && linkFiles, addPrivate: () => privateInput.click(), tryDemo: enterDemo, leaveDemo, restock: async () => { (await demoKit()).restock(); location.reload(); }, reload: refresh });
   closeView = () => { library?.close(); library = null; };
   (async () => {
     const missing = lacking(docs, soon || await files);
@@ -449,7 +510,33 @@ async function upkeep() {
 async function refresh() {
   if (!library) return;
   const data = await shelfData();
-  if (library && !library.sync(data)) return home();
+  if (library && !library.sync(data)) return data.docs.length ? arrive(data.docs[0].id) : home();
+}
+
+/* ---------- demonstração ---------- */
+
+const demoKit = () => import('./demo.js');
+const notHere = () => toast('Aqui é só a demonstração. Para guardar seus livros, volte à sua biblioteca.', 'Sair da demonstração', leaveDemo);
+/** O que foi feito na demonstração some com ela. Nada disto alcança a biblioteca da pessoa: os armazéns são outros. */
+async function leaveDemo() {
+  closeView(); closeView = () => {}; library = null;
+  leaving = true;
+  await vault.eraseAll().catch(console.error);
+  dropPrefs();
+  goHome();
+}
+let leaving = false;
+/** Enche a estante de demonstração. Volta quando já há livros para mostrar; os outros chegam depois, com ela na tela. */
+async function stock() {
+  const { waiting, bring, BOOKS } = await demoKit(), list = waiting();
+  if (!list.length) return;
+  const wait = progress(leaveDemo), early = Math.max(0, 3 - (BOOKS.length - list.length));
+  const one = (b, status) => bring(b, (file, say) => importFile(file, say), status);
+  try {
+    for (const [k, b] of list.splice(0, early).entries()) await one(b, (text, value) => { if (!leaving) wait.set(`Arrumando a estante de demonstração`, (k + value) / early); });
+  } finally { if (!leaving) wait.close(); }
+  (async () => { for (const b of list) { await idle(); if (leaving) return; await one(b, () => {}); if (!leaving) await refresh(); } })()
+    .catch((e) => { if (!leaving) { console.error(e?.message); toast('Alguns livros da demonstração não puderam ser baixados.', 'Tentar de novo', () => location.reload()); } });
 }
 
 /* ---------- rotas ---------- */
@@ -508,7 +595,14 @@ addEventListener('hashchange', lead);
 addEventListener('wellread:blocked', () => toast('Feche as outras abas do Wellread para concluir a atualização.', '', null, 0));
 addEventListener('wellread:outdated', () => toast('O Wellread foi atualizado em outra aba. Recarregue esta para continuar.', 'Recarregar', () => location.reload(), 0));
 stayOffline();
-route().catch((e) => {
+const noDemo = (e) => {
+  if (leaving) return;
+  console.error(e?.message);
+  app.replaceChildren(h('main', { class: 'blocked' }, h('h1', {}, 'A demonstração não pôde ser carregada'), h('p', {}, 'Os livros de exemplo são baixados na primeira visita, e isso precisa de internet. Sua biblioteca não foi alterada.'),
+    h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => location.reload() }, 'Tentar de novo'), h('button', { onclick: leaveDemo }, 'Voltar para a minha biblioteca'))));
+  return true;
+};
+(async () => { if (DEMO && await stock().then(() => false, noDemo)) return; await route(); })().catch((e) => {
   console.error(e?.name, e?.message);
   app.replaceChildren(h('main', { class: 'blocked' }, h('h1', {}, 'O navegador bloqueou o armazenamento'),
     h('p', {}, `${NAME} guarda os PDFs dentro do navegador. Saia da janela anônima ou libere o armazenamento para este site e recarregue a página.`)));

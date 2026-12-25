@@ -121,7 +121,6 @@ a:is(:hover, :focus-visible) > .volume, a:is(:hover, :focus-visible) > .stand > 
 /* ---------- estante ---------- */
 /* A tábua: tampo que recua, quina iluminada, frente com veio, sombra na parede. --at: onde ela começa. */
 .line.shelf, .first-shelf { --at: 11.95rem; isolation: isolate; }
-.first-shelf { --at: 13.5rem; }
 :is(.line.shelf, .first-shelf, .wooden)::before { content: ''; position: absolute; z-index: -1; inset: var(--at) 0 auto; height: 1.2rem;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='90' viewBox='0 0 800 90' preserveAspectRatio='none'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .11' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .04 0 0 0 2 -.86'/%3E%3C/filter%3E%3Crect width='800' height='90' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E") 0 0 / 50rem 100%, linear-gradient(color-mix(in srgb, var(--wood-dark) 30%, var(--wood)), var(--wood-light) .62rem, color-mix(in srgb, #fff 22%, var(--wood-light)) 0 .67rem, var(--wood) 0, color-mix(in srgb, var(--wood-dark) 35%, var(--wood)) 1.14rem, var(--wood-dark) 0); }
 /* A sombra na parede se desfaz antes das pontas. */
@@ -204,24 +203,6 @@ a:is(:hover, :focus-visible) > .volume, a:is(:hover, :focus-visible) > .stand > 
 .cloths .auto { background-image: linear-gradient(135deg, transparent 50%, rgb(255 250 240 / .4) 0); }
 .cloths input { width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .cloths label:has(:checked) { outline: 2px solid var(--accent); outline-offset: 2px; } .cloths label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 2px; }
-
-/* ---------- biblioteca vazia e preparo de um PDF ---------- */
-.welcome { display: grid; justify-items: center; padding-top: clamp(1rem, 9vh, 7rem); text-align: center; }
-.welcome p { max-width: 31rem; margin: var(--s3) 0 var(--s5); color: var(--muted); }
-.first-shelf { position: relative; width: min(38rem, 100%); height: 17rem; margin: 0 auto var(--s4); }
-.first-shelf :is(.slot, .filling) { position: absolute; bottom: 3rem; left: 50%; translate: -50% 0; width: 9.5rem; height: 13.25rem; border-radius: 3px; }
-.slot { padding: 0; border: 1.5px dashed var(--rule); border-bottom: 0; color: var(--muted); } .slot:hover:not(:disabled) { background: var(--tone); color: var(--text); }
-.slot svg { width: 1.75rem; height: 1.75rem; }
-.first-shelf .plant { right: 12%; bottom: 2.9rem; }
-.filling { overflow: hidden; background: var(--tone); box-shadow: 0 2px 2px -1px var(--contact), 8px 3px 14px -5px var(--drop); }
-.filling i { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(30 22 12 / .2), transparent 8%), var(--accent); transform-origin: bottom; transform: scaleY(var(--done, 0)); transition: transform var(--slow) var(--ease); opacity: .8; }
-
-/* Vários PDFs entram em segundo plano. */
-.importing { position: fixed; z-index: 9; left: 50%; bottom: var(--s5); translate: -50% 0; display: flex; align-items: center; gap: var(--s4); width: min(26rem, calc(100vw - 1rem)); padding: var(--s3) var(--s3) var(--s3) var(--s4); background: var(--elevated); border-radius: var(--r-l); box-shadow: var(--lift); }
-.importing > div { flex: 1; min-width: 0; display: grid; } .importing b { font-weight: var(--w-label); } .importing span { font-size: .9375rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.importing progress { appearance: none; width: 100%; height: 3px; margin-top: var(--s2); border: 0; background: var(--border); }
-.importing progress::-webkit-progress-bar { background: var(--border); } .importing progress::-webkit-progress-value { background: var(--accent); } .importing progress::-moz-progress-bar { background: var(--accent); }
-.importing ~ #toast, body:has(.importing) :is(#toast, .tray) { bottom: 7rem; }
 
 /* ---------- da estante para a leitura ---------- */
 .passage { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; } .passage > i { position: absolute; inset: 0; background: var(--bg); opacity: 0; }

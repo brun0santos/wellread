@@ -1,4 +1,4 @@
-import { h } from './ui.js';
+import { h, icon } from './ui.js';
 
 // Vaso de cerâmica com ramos secos. Fica no fundo da prateleira e nunca disputa com os livros.
 const leaf = (x, y, r, s = 1) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C-3.200-4-2.800-10 0-14 2.800-10 3.200-4 0 0z" fill="var(--leaf)"/>`;
@@ -11,3 +11,6 @@ export function plant() {
   el.innerHTML = PLANT;
   return el;
 }
+
+/** O livro que ainda não existe: um volume translúcido de pé na tábua. Com `--done` de 0 a 1, ele se enche; com uma capa, vira um livro de verdade. */
+export const phantom = () => h('span', { class: 'phantom', 'aria-hidden': 'true' }, h('span', { class: 'body' }, h('i', { class: 'back' }), h('i', { class: 'leaf' }), h('i', { class: 'edge' }), h('span', { class: 'front' }, icon('plus'))));

@@ -1,0 +1,81 @@
+/* A primeira visita: uma tábua, um vaso e o lugar do primeiro livro. O mesmo livro mostra o preparo de um PDF.
+   Tudo é CSS: nada aqui depende do motor 3D. */
+
+.library.bare { padding-bottom: var(--s5); }
+.bare .resume { flex: 1 0 auto; display: grid; padding: 0; }
+.welcome { position: relative; display: grid; grid-template-rows: minmax(var(--s4), 1fr) auto auto minmax(var(--s5), 1.15fr) auto; justify-items: center; text-align: center; }
+.welcome > .first-shelf { grid-row: 2; } .welcome > :is(.words, .doing) { grid-area: 3 / 1; align-self: start; } .welcome > .pillars { grid-row: 5; }
+.welcome h2 { font: var(--w-serif) clamp(1.5rem, 1.2rem + 1.5vw, var(--fs-feature))/1.2 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+.welcome p { max-width: 30rem; margin: var(--s3) auto 0; color: var(--muted); text-wrap: pretty; }
+.start { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s5); } .start .primary { padding-inline: var(--s5); }
+.welcome .hint { display: grid; margin-top: var(--s3); font-size: .9375rem; }
+.hint span { grid-area: 1 / 1; transition: opacity var(--slow) var(--ease); } .hint span + span, .near .hint span:first-child { opacity: 0; visibility: hidden; } .near .hint span + span { opacity: 1; visibility: visible; color: var(--text); }
+@media (hover: none) { .welcome .hint { display: none; } }
+.ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s1); margin-top: var(--s3); } .ways button { font-weight: var(--w-text); color: var(--muted); } .ways button:hover { color: var(--text); }
+
+.pillars { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3) var(--s7); margin: 0; padding: 0; list-style: none; font-size: .9375rem; line-height: 1.4; text-align: left; }
+.pillars li { display: grid; grid-template-columns: auto auto; column-gap: var(--s3); } .pillars b { font-weight: var(--w-label); } .pillars span { color: var(--muted); }
+.pillars svg { grid-row: span 2; width: 1.25rem; height: 1.25rem; margin-top: .1rem; color: var(--accent); }
+
+/* ---------- a tábua ---------- */
+.first-shelf { --w: clamp(6.5rem, 21vh, 10rem); --h: calc(var(--w) * 1.42); --at: calc(var(--h) + 1.25rem); position: relative; width: min(44rem, 100%); height: calc(var(--at) + 3.25rem); margin: 0 auto; }
+.first-shelf::before { border-radius: 2px; transform: scaleY(1.2); transform-origin: top; }
+.first-shelf::after { transform: translateY(.25rem) scaleY(1.7); transform-origin: top; }
+/* Um pouco de claridade na parede, vinda da esquerda. */
+.daylight { position: absolute; z-index: -3; inset: -18% -4% 6%; background: radial-gradient(closest-side at 46% 58%, color-mix(in srgb, #fff6e6 52%, transparent), transparent); transition: opacity 500ms var(--ease); opacity: .8; }
+[data-theme='escuro'] .daylight { background: radial-gradient(closest-side at 46% 58%, rgb(255 226 180 / .07), transparent); } [data-theme='contraste'] .daylight { display: none; } .near .daylight { opacity: 1; }
+.first-shelf .plant { right: 11%; top: auto; bottom: calc(100% - var(--at) - .3rem); }
+.first-shelf .plant svg { width: calc(var(--w) * .52); height: calc(var(--w) * .93); }
+/* A sombra do vaso cai para a direita, como a do livro. */
+.first-shelf .plant::before { content: ''; position: absolute; z-index: -1; left: 45%; bottom: -.05rem; width: 90%; height: .6rem; background: linear-gradient(90deg, var(--drop), transparent); filter: blur(3px); }
+
+/* ---------- o livro ---------- */
+.first-book { position: absolute; left: 50%; bottom: calc(100% - var(--at) - .28rem); translate: -50% 0; width: var(--w); height: var(--h); min-height: 0; padding: 0; border-radius: 4px; }
+.first-book:hover:not(:disabled) { background: none; } .first-book:focus-visible { outline-offset: .75rem; }
+.phantom { --deep: calc(var(--w) * .17); --glass: color-mix(in srgb, var(--cover) 36%, transparent); --thread: color-mix(in srgb, var(--rule) 62%, transparent); display: block; width: var(--w); height: var(--h); perspective: 62rem; perspective-origin: 50% 100%; }
+.first-shelf > .phantom { position: absolute; left: 50%; bottom: calc(100% - var(--at) - .28rem); translate: -50% 0; }
+.phantom::before { content: ''; position: absolute; z-index: -1; inset: auto -22% -.12rem 2%; height: .7rem; border-radius: 50%; background: radial-gradient(closest-side, var(--contact), transparent); opacity: .75; transition: opacity 420ms var(--ease); }
+.phantom .body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(-24deg); transition: transform 520ms var(--ease); }
+.phantom :is(i, .front) { position: absolute; display: block; box-sizing: border-box; }
+.phantom :is(.back, .front) { inset: 0; border: 1px solid var(--thread); border-radius: 2px 4px 4px 2px; background: var(--glass); }
+.phantom .back { transform: translateZ(calc(var(--deep) / -2)); }
+/* A primeira folha, que aparece quando a capa se entreabre. Ela também mostra o andamento, de baixo para cima. */
+.phantom .leaf { inset: 1.6% 2.5% 1.6% 0; overflow: hidden; border-radius: 1px 2px 2px 1px; background: color-mix(in srgb, var(--elevated) 34%, transparent); transform: translateZ(calc(var(--deep) / 2 - 2px)); }
+.phantom .leaf::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--accent) 60%, transparent); transform: scaleY(var(--done, 0)); transform-origin: bottom; transition: transform 300ms var(--ease); }
+/* O corte das folhas, na lateral direita. */
+.phantom .edge { top: 1.6%; bottom: 1.6%; left: 97.5%; width: var(--deep); margin-left: calc(var(--deep) / -2); transform: rotateY(90deg); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--edge-c) 62%, transparent) 0 2px, color-mix(in srgb, var(--edge-b) 62%, transparent) 2px 3px); }
+.phantom .front { display: grid; place-items: center; transform: translateZ(calc(var(--deep) / 2)); transform-origin: 0 50%; transition: transform 520ms var(--ease), background-color 420ms var(--ease);
+  background-image: linear-gradient(90deg, rgb(30 22 12 / .1), rgb(255 250 240 / .16) 3%, transparent 6%, rgb(30 22 12 / .12) 8.500%, transparent 11%); }
+/* Um filete, como o de uma encadernação antiga. */
+.phantom .front::after { content: ''; position: absolute; inset: 7% 8% 7% 16%; border: 1px solid var(--thread); border-radius: 1px; opacity: .6; }
+.phantom svg { width: 1.375rem; height: 1.375rem; margin-left: 8%; color: var(--muted); transition: color var(--slow) var(--ease), opacity var(--slow) var(--ease); }
+:is(.working, .busy) .phantom svg { opacity: 0; }
+.first-book:is(:hover, :focus-visible) .front { transform: translateZ(calc(var(--deep) / 2)) rotateY(-13deg); } .first-book:is(:hover, :focus-visible) .body { transform: rotateY(-20deg); } .first-book:is(:hover, :focus-visible) svg { color: var(--text); }
+.near .phantom .front { transform: translateZ(calc(var(--deep) / 2)) rotateY(-34deg); background-color: color-mix(in srgb, var(--cover) 72%, transparent); } .near .phantom .body { transform: rotateY(-14deg); } .near .phantom svg { color: var(--text); }
+.near .phantom .front { border-color: var(--accent); }
+[data-theme='escuro'] .phantom { --glass: color-mix(in srgb, var(--cover) 9%, transparent); --thread: color-mix(in srgb, var(--cover) 38%, transparent); --edge-b: #6e685c; --edge-c: #7d7667; }
+[data-theme='contraste'] .phantom { --thread: #fff; --glass: #000; } [data-theme='contraste'] .phantom .leaf { background: #000; } [data-theme='contraste'] .near .phantom .front { background-color: #000; }
+
+/* ---------- o livro chega ---------- */
+.welcome > :is(.words, .pillars) { transition: opacity 320ms var(--ease), visibility 320ms; } .busy > :is(.words, .pillars) { opacity: 0; visibility: hidden; }
+.doing { display: grid; justify-items: center; width: min(22rem, 100%); animation: rise 420ms var(--ease) both; } .doing p { font: var(--w-serif) var(--fs-section)/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; } .doing button { margin-top: var(--s4); }
+.welcome .doing progress { appearance: none; width: 100%; height: 3px; margin-top: var(--s4); border: 0; background: var(--border); }
+.doing progress::-webkit-progress-bar { background: var(--border); } .doing progress::-webkit-progress-value { background: var(--accent); } .doing progress::-moz-progress-bar { background: var(--accent); }
+.phantom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.real .front { overflow: hidden; } .real img { animation: show 460ms var(--ease) both; } .real .body { transform: none; } .real .front::after, .real :is(.leaf, .edge, .back) { opacity: 0; } .phantom :is(.leaf, .edge, .back) { transition: opacity 420ms var(--ease); }
+.arriving::view-transition-group(*) { animation-duration: 520ms; }
+
+/* ---------- entrada ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(.625rem); } }
+@keyframes show { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .enter > .first-shelf { animation: show 700ms var(--ease) both; } .enter .phantom .body { animation: settle 900ms var(--ease) both; }
+  .enter .words > * { animation: rise 520ms var(--ease) both; animation-delay: calc(140ms + var(--k, 0) * 60ms); }
+  .enter .words > :nth-child(2) { --k: 1; } .enter .words > :nth-child(3) { --k: 2; } .enter .words > :nth-child(4) { --k: 3; } .enter .words > :nth-child(5) { --k: 4; } .enter > .pillars { animation: show 700ms var(--ease) 520ms both; }
+}
+@keyframes settle { from { transform: rotateY(-42deg); } }
+
+/* ---------- telas pequenas ---------- */
+@container biblioteca (max-width: 52rem) { .pillars { gap: var(--s3) var(--s6); } .pillars span { display: none; } .pillars li { grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s2); } .pillars svg { grid-row: auto; margin: 0; } }
+@container biblioteca (max-width: 46rem) { .first-shelf .plant { right: 4%; } .ways { display: grid; justify-items: center; } .start .primary { width: 100%; } .pillars { display: grid; justify-content: center; } }
+@media (max-height: 640px) { .first-shelf { --w: clamp(4.5rem, 17vh, 6.5rem); } .welcome > .first-shelf { margin-bottom: calc(var(--s4) * -1); } .start { margin-top: var(--s3); } .pillars { display: none; } }

@@ -4,7 +4,8 @@ import * as db from './db.js';
 import { removeBook } from './vault.js';
 import { privacy } from './privacy.js';
 import { h, icon, toast, ask, brand, openMenu, menuButton, popButton } from './ui.js';
-import { plant } from './decor.js';
+import { plant, phantom } from './decor.js';
+import { DEMO, own } from './place.js';
 import { themePicker, toggle } from './settings.js';
 import { STATES, SORTS, stateOf, count, fold, pickBooks, whenOf, timeText, GROUPS, LOOSE, groupBooks } from './catalog.js';
 import { tidy, oneOf, keyOf, flag } from './prefs.js';
@@ -14,7 +15,7 @@ import { gallery } from './gallery.js';
 import { ROOMS, tidyRoom } from './room/rooms.js';
 import { roomPanel } from './room/panel.js';
 import { immersive, engine } from './room/view.js';
-import { about, githubButton } from './about.js';
+import { about, githubButton, openSource } from './about.js';
 import { NAME, SLOGAN } from './brand.js';
 import { dress, skin, lift, coloursOf, inked } from './spines.js';
 import { Marks, markList } from './marks.js';
@@ -22,14 +23,14 @@ import { Marks, markList } from './marks.js';
 const KEY = 'clareia-estante'; // nome de quando o Wellread se chamava Clareia: mudá-lo apagaria as preferências de quem já usa
 const prefs = { rev: 2, group: 'none', sort: 'opened', view: 'spines', size: 'padrao', titles: true, decor: false, folded: false, shelves: [], bound: BOUND, room: tidyRoom() };
 try {
-  const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+  const saved = JSON.parse(localStorage.getItem(own(KEY))) || {};
   if (!(saved.rev >= 2)) delete saved.group; // antes todo mundo tinha grupos, escolhidos ou não: a biblioteca agora começa contínua
   Object.assign(prefs, tidy(prefs, saved, {
     group: keyOf(GROUPS), sort: keyOf(SORTS), view: oneOf('spines', 'covers', 'list', 'flow', 'bound', 'room'), size: keyOf(SIZES), titles: flag, decor: flag, folded: flag,
     shelves: (v) => (Array.isArray(v) ? [...new Set(v.filter((s) => s && typeof s === 'string'))] : undefined),
   }), { room: tidyRoom(saved.room), bound: tidy(BOUND, saved.bound, { authors: flag, thick: oneOf('pages', 'even'), tall: oneOf('cover', 'even'), gap: oneOf('compact', 'comfort', 'airy'), marks: flag, motion: flag, wood: flag }) });
 } catch { /* usa o padrão */ }
-const keep = () => localStorage.setItem(KEY, JSON.stringify(prefs));
+const keep = () => localStorage.setItem(own(KEY), JSON.stringify(prefs));
 
 const VIEWS = { spines: ['Estante', 'shelf'], covers: ['Grade', 'covers'], list: ['Lista', 'rows'], flow: ['Galeria', 'flow'], bound: ['Lombadas', 'spines'], room: ['Imersiva', 'room'] };
 const NEW = '\u0000nova';
@@ -45,12 +46,15 @@ const shelfName = (value) => (value === FAV ? 'Favoritos' : value || LOOSE);
 // `chosen`: o livro no centro da galeria.
 let query = '', only = null, state = null, picking = null, chosen = null;
 if (prefs.view === 'room') engine().catch(() => {}); // o motor vem junto com os livros, e não depois deles
+let greeted = false; // a entrada da tela inicial acontece uma vez por visita
 let no3d = false; // sem WebGL nesta visita: a sala não é tentada de novo a cada volta
 const spots = new Map();
 const where = () => (only === FAV ? { fav: true } : { shelf: only });
 const spotKey = () => `${prefs.view}|${state}|${only}|${fold(query.trim())}`;
 
 const FAV = '\u0000fav'; // o filtro de favoritos ocupa o lugar de uma prateleira
+/** A sala tem a própria entrada, com o 3D sendo montado: outra transição por cima só atrasaria. */
+export const inRoom = () => prefs.view === 'room';
 export const currentShelf = () => (only === FAV ? '' : only || '');
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -77,7 +81,7 @@ function rearrange(root, update) {
 }
 
 /** `missing`: livros cuja cópia do PDF não está mais no navegador. `back`: voltando da leitura. */
-export function renderLibrary(app, { docs, missing = new Set(), back = false, addFiles, addFolder, addLink, addPrivate, reload }) {
+export function renderLibrary(app, { docs, missing = new Set(), back = false, addFiles, addFolder, addLink, addPrivate, tryDemo, leaveDemo, restock, reload }) {
   picking = null;
   const life = new AbortController();
   const on = (target, type, fn, more) => target.addEventListener(type, fn, { signal: life.signal, ...more });
@@ -719,15 +723,30 @@ export function renderLibrary(app, { docs, missing = new Set(), back = false, ad
     { label: 'Sessão privada', hint: 'Abre um PDF sem guardar nada dele', icon: 'neutral', run: addPrivate },
     { label: 'Adicionar pasta', hint: 'Cada subpasta vira uma prateleira', icon: 'folder', line: true, run: addFolder },
   ];
+  const PILLARS = [['lock', 'Privacidade primeiro', 'Sem cadastro e sem rastreamento.'], ['device', 'Tudo no seu dispositivo', 'Seus livros não são enviados a servidores.'], openSource && ['code', 'Código aberto', 'Qualquer pessoa pode conferir como funciona.']].filter(Boolean);
   function welcome() {
-    return h('div', { class: 'welcome' },
-      h('div', { class: 'first-shelf' }, h('button', { class: 'slot', 'aria-label': 'Escolher um PDF', onclick: addFiles }, icon('plus')), Object.assign(plant(), { hidden: false })),
-      h('h2', { id: 'agora', class: 'headline' }, `Boas-vindas ao ${NAME}`),
-      h('p', {}, 'Sua biblioteca pessoal começa aqui. Escolha um PDF ou arraste o arquivo para esta janela. Ele fica guardado só neste navegador.'),
-      h('div', { class: 'row' },
-        h('button', { class: 'primary', onclick: addFiles }, icon('plus'), 'Adicionar PDF'),
-        h('button', { onclick: addFolder }, icon('folder'), 'Adicionar pasta'), h('button', { onclick: addPrivate }, 'Abrir sem guardar')));
+    const shelf = (book) => h('div', { class: 'first-shelf' }, h('i', { class: 'daylight', 'aria-hidden': 'true' }), book, Object.assign(plant(), { hidden: false }));
+    if (DEMO) return h('div', { class: 'welcome' }, shelf(phantom()), h('h2', { id: 'agora' }, 'A estante de demonstração está vazia'), h('p', {}, 'Você removeu os livros de exemplo. Sua biblioteca continua como estava.'),
+      h('div', { class: 'start' }, h('button', { class: 'primary', onclick: restock }, 'Repor os livros'), h('button', { onclick: leaveDemo }, 'Sair da demonstração')));
+    const box = h('div', { class: `welcome${greeted ? '' : ' enter'}` },
+      shelf(h('button', { class: 'first-book', 'aria-label': 'Escolher um PDF no computador', onclick: addFiles }, phantom())),
+      h('div', { class: 'words' },
+        h('h2', { id: 'agora' }, 'Toda biblioteca começa com um livro.'),
+        h('p', {}, 'Um espaço para suas leituras, descobertas e ideias. Comece adicionando seu primeiro livro.'),
+        h('div', { class: 'start' }, h('button', { class: 'primary', onclick: addFiles }, icon('plus'), 'Adicionar primeiro livro')),
+        h('p', { class: 'hint' }, h('span', {}, 'Ou solte um PDF em qualquer lugar desta janela.'), h('span', {}, 'Solte para colocar na estante.')),
+        h('div', { class: 'ways' }, h('button', { onclick: addFolder }, 'Importar pasta'), h('button', { onclick: addPrivate }, 'Abrir sem guardar'), h('button', { onclick: tryDemo }, 'Explorar biblioteca de demonstração'))),
+      h('ul', { class: 'pillars' }, PILLARS.map(([ic, name, text]) => h('li', {}, icon(ic), h('b', {}, name), h('span', {}, text)))));
+    greeted = true;
+    return box;
   }
+  // Só na demonstração: atalhos para quem quiser, sem roteiro.
+  const ideas = () => { const noted = docs.find((d) => d.title === 'O Alienista'); return [
+    { label: 'Entrar na sala imersiva', hint: 'Uma estante em 3D, com cinco ambientes', icon: 'room', run: () => change('view', 'room') },
+    { label: 'Passar as capas na galeria', hint: 'Uma capa por vez, como numa vitrine', icon: 'flow', run: () => change('view', 'flow') },
+    { label: 'Separar por prateleira', hint: 'Romances, poesia, contos e novelas', icon: 'shelf', run: () => { change('view', 'spines'); change('group', 'shelf'); } },
+    noted && { label: 'Abrir um livro com anotações', hint: 'Grifos, uma nota e um marcador; a luz da página fica no alto da leitura', icon: 'pen', line: true, run: () => openBook(noted, bookAt(noted)) },
+  ]; };
 
   const search = h('input', { type: 'search', placeholder: 'Título ou autor', 'aria-label': 'Buscar na biblioteca' });
   search.value = query;
@@ -814,14 +833,17 @@ export function renderLibrary(app, { docs, missing = new Set(), back = false, ad
     for (const b of modes.children) b.setAttribute('aria-pressed', `${b.value === prefs.view}`);
   }
   on(short, 'change', () => { renderResume(); relay(); });
-  const setButton = popButton({ 'aria-label': 'Configurações', data: { tip: 'Configurações' } }, icon('gear'), () => [themePicker(), h('div', { class: 'foot' }, h('button', { onclick: (e) => { e.target.closest('.pop').hidePopover(); privacy(setButton, reload); } }, 'Privacy & Storage'), h('button', { onclick: (e) => { e.target.closest('.pop').hidePopover(); about(setButton); } }, `Sobre o ${NAME}`))]);
+  const setButton = popButton({ 'aria-label': 'Configurações', data: { tip: 'Configurações' } }, icon('gear'), () => [themePicker(), h('div', { class: 'foot' }, !DEMO && h('button', { onclick: (e) => { e.target.closest('.pop').hidePopover(); privacy(setButton, reload); } }, 'Privacy & Storage'), h('button', { onclick: (e) => { e.target.closest('.pop').hidePopover(); about(setButton); } }, `Sobre o ${NAME}`))]);
   const pickButton = h('button', { 'aria-label': 'Selecionar vários livros', 'aria-pressed': 'false', data: { tip: 'Selecionar vários' }, onclick: () => { picking = picking ? null : new Set(); render(); } }, icon('check'));
   const main = h('main', { class: `library${docs.length ? '' : ' bare'}` },
     h('div', { class: 'above' },
-      h('header', { class: 'masthead' }, h('h1', {}, brand()), h('p', { class: 'slogan', lang: 'en' }, SLOGAN), lately,
-        h('button', { class: 'folder', 'aria-label': 'Adicionar pasta', onclick: addFolder }, icon('folder'), h('span', {}, 'Adicionar pasta')),
-        h('div', { class: 'add' }, h('button', { class: 'soft', onclick: addFiles }, icon('plus'), 'Adicionar PDF'),
-          menuButton({ class: 'soft', 'aria-label': 'Outros modos de abrir' }, icon('down'), ways)),
+      h('header', { class: 'masthead' }, h('h1', {}, brand()), DEMO ? h('p', { class: 'slogan' }, 'Biblioteca de demonstração') : h('p', { class: 'slogan', lang: 'en' }, SLOGAN), lately,
+        DEMO ? [docs.length > 0 && menuButton({ class: 'folder' }, ['O que explorar', icon('down')], ideas), h('button', { class: 'soft', onclick: leaveDemo }, 'Sair da demonstração')]
+          // Na biblioteca vazia, a própria tela já oferece essas ações.
+          : !docs.length ? addLink && menuButton({ class: 'folder' }, ['Outros modos de abrir', icon('down')], ways) : [
+            h('button', { class: 'folder', 'aria-label': 'Adicionar pasta', onclick: addFolder }, icon('folder'), h('span', {}, 'Adicionar pasta')),
+            h('div', { class: 'add' }, h('button', { class: 'soft', onclick: addFiles }, icon('plus'), 'Adicionar PDF'),
+              menuButton({ class: 'soft', 'aria-label': 'Outros modos de abrir' }, icon('down'), ways))],
         githubButton(), setButton),
       docs.length > 0 && h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Minha biblioteca' },
         h('h2', {}, 'Minha biblioteca'), filters,
