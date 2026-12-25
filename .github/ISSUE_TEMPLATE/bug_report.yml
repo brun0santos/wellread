@@ -1,0 +1,27 @@
+name: Report an issue
+description: Something in Wellread is not working as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open the library\n2. ..."
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Chrome 140 on Ubuntu 24.04
+    validations: { required: true }
+  - type: textarea
+    id: pdf
+    attributes:
+      label: About the PDF, if one is involved
+      description: Scanned or digital, number of pages, language. Attach it only if you have the right to share it.
