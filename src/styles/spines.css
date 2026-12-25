@@ -1,0 +1,64 @@
+/* Lombadas: livros de lado na tábua. Cada fileira é uma linha flexível; o espaço entre os livros vem de rows.js. */
+.field-of-books > .line.rack { position: relative; left: 0; right: auto; display: flex; align-items: flex-end; padding-bottom: 2.5rem; isolation: isolate; --at: 13.45rem; }
+.field-of-books.flowed > .line { position: relative; left: 0; right: auto; }
+.rack.holding { z-index: 3; }
+
+.codex { position: relative; flex: none; display: block; color: var(--foil); text-decoration: none; cursor: pointer; border-radius: 3px 3px 1px 1px; -webkit-tap-highlight-color: transparent; transition: translate var(--slow) var(--ease); }
+/* Contato com a tábua. Fica no lugar, e se abre quando o livro sobe. */
+.codex::after { content: ''; position: absolute; z-index: -1; inset: auto -.25rem -.1875rem; height: .5625rem; background: radial-gradient(50% 50% at 50% 50%, var(--contact) 55%, transparent); transition: translate var(--slow) var(--ease), opacity var(--slow) var(--ease); }
+/* As folhas, vistas de cima entre as duas capas. */
+.codex::before { content: ''; position: absolute; z-index: -1; inset: -.1875rem 3px auto; height: .3125rem; border-radius: 1px 1px 0 0; background: linear-gradient(transparent, rgb(40 30 16 / .38)), repeating-linear-gradient(90deg, transparent 0 3px, rgb(40 30 16 / .13) 3px 4px), var(--edge-a); }
+
+/* A face: tecido, dobra dos dois lados, volume arredondado. */
+.skin { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: inherit; color: var(--foil); background-color: var(--cloth);
+  background-image: linear-gradient(90deg, rgb(24 17 8 / .34), rgb(24 17 8 / .06) 5%, rgb(255 250 240 / .1) 8%, transparent 20%, rgb(255 250 240 / .12) 44%, transparent 72%, rgb(24 17 8 / .08) 90%, rgb(24 17 8 / .34)), repeating-linear-gradient(0deg, rgb(255 250 240 / .035) 0 1px, rgb(24 17 8 / .03) 1px 2px);
+  box-shadow: inset 0 1px 0 rgb(255 250 240 / .28), inset 0 -2px 3px -1px rgb(24 17 8 / .3), 2px 0 5px -2px var(--drop); transition: background-color .3s, color .3s, box-shadow var(--slow) var(--ease); }
+.undyed .skin { background-color: var(--alcove-lip); color: transparent; }
+.lettering { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .875rem; width: 100%; height: 100%; writing-mode: vertical-rl; rotate: 180deg; padding: 1.25rem 0; }
+.beside .lettering { flex-direction: column; justify-content: center; gap: 0; }
+.heading { flex: 1 1 0; min-height: 0; max-height: 100%; text-align: center; font: var(--w-serif) 1rem/1.2 var(--serif); letter-spacing: -.005em; }
+.beside .heading { flex: none; }
+.heading > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.by { flex: none; font: italic 400 .875rem/1.25 var(--serif); white-space: nowrap; opacity: .92; }
+/* Quatro encadernações, todas nas duas cores da capa: filetes, cabeceiras, faixa e lisa. */
+.skin::before, .skin::after { content: ''; position: absolute; left: 0; right: 0; }
+.trim0::before { top: .5rem; height: 4px; border-block: 1px solid var(--second); opacity: .75; } .trim0::after { bottom: .5rem; height: 4px; border-block: 1px solid var(--second); opacity: .75; }
+.trim1::before { top: 0; height: .4375rem; background: var(--second); opacity: .9; } .trim1::after { bottom: 0; height: .4375rem; background: var(--second); opacity: .9; }
+.trim2::after { bottom: .5625rem; height: .1875rem; background: var(--second); opacity: .9; } .trim2::before { top: .5625rem; height: 1px; background: var(--second); opacity: .75; }
+.trim3::before { top: .625rem; height: 1px; background: var(--second); opacity: .55; }
+.codex > .tail { top: -.1875rem; right: 22%; z-index: 1; background: var(--ribbon); }
+
+.codex:is(:hover, :focus-visible):not(.away) { translate: 0 -.5rem; z-index: 2; }
+.codex:is(:hover, :focus-visible):not(.away)::after { translate: 0 .5rem; opacity: .55; }
+.codex:is(:hover, :focus-visible):not(.away) .skin { box-shadow: inset 0 1px 0 rgb(255 250 240 / .28), inset 0 -2px 3px -1px rgb(24 17 8 / .3), 4px 4px 12px -3px var(--contact), -3px 4px 10px -4px var(--drop); }
+/* A vaga do livro puxado: o fundo escuro da prateleira, com a largura dele. */
+.codex.away > * { opacity: 0; } .codex.away::before { opacity: 0; } .codex.away::after { inset: 0; height: auto; border-radius: 2px; opacity: .5; background: linear-gradient(90deg, var(--contact), var(--drop) 22% 78%, var(--contact)); -webkit-mask: linear-gradient(transparent, #000 45%); mask: linear-gradient(transparent, #000 45%); }
+
+/* ---------- superfície ---------- */
+.rack:not(.wooden)::before { content: ''; position: absolute; z-index: -1; inset: 14rem 0 auto; height: 1px; background: var(--rule); opacity: .55; }
+.rack:not(.wooden)::after { content: ''; position: absolute; z-index: -2; inset: calc(14rem + 1px) 0 auto; height: .75rem; background: radial-gradient(50% 100% at 50% 0, var(--drop), transparent); }
+
+/* ---------- o livro puxado: as faces vêm da galeria ---------- */
+.pulled { position: absolute; top: 0; left: 0; width: 100%; z-index: 4; pointer-events: none; }
+.pulled .air { position: absolute; inset: 0; perspective: 75rem; }
+.pulled .tome { will-change: auto; left: 0; transform-origin: 0 100%; pointer-events: auto; cursor: pointer; }
+.pulled:is([inert], .leaving) * { pointer-events: none; }
+.edge-spine { inset: 0 auto 0 calc(var(--thick) * -1); width: var(--thick); transform-origin: 100% 50%; transform: rotateY(-90deg); backface-visibility: hidden; border-radius: 1px; }
+.edge-top { position: absolute; inset: 0 2px auto 0; height: var(--thick); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(rgb(30 22 12 / .06), rgb(30 22 12 / .2)), repeating-linear-gradient(var(--edge-c) 0 2px, var(--edge-b) 2px 3px); }
+.cast { position: absolute; height: 1.75rem; background: radial-gradient(50% 50% at 50% 50%, var(--contact), var(--drop) 50%, transparent); }
+.slip { position: absolute; display: grid; gap: var(--s1); padding: var(--s4); background: var(--elevated); color: var(--text); border-radius: var(--r-m); box-shadow: var(--lift); pointer-events: auto; }
+.slip h3 { padding-right: 2rem; font: var(--w-serif) var(--fs-section)/1.3 var(--serif); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.slip :is(.sub, .writer) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font: 400 var(--fs-meta)/1.4 var(--serif); } .slip .writer { font-style: italic; }
+.slip .place { margin-top: var(--s2); font-size: .9375rem; color: var(--muted); } .slip .track { margin-block: var(--s1); }
+.slip .act { margin: var(--s2) 0 0; } .slip .act .primary { margin: 0; } .slip .more { color: var(--muted); }
+.slim-slip { padding: var(--s3); } .slim-slip .place { flex-wrap: wrap; } .slim-slip .act .primary { padding-inline: var(--s3); }
+.slip > .shut { position: absolute; top: var(--s2); right: var(--s2); min-width: 2.25rem; min-height: 2.25rem; padding: 0; color: var(--muted); }
+
+/* ---------- temas e movimento ---------- */
+:is([data-theme='escuro'], [data-theme='contraste']) .codex, [data-theme='escuro'] .pulled .edge-spine { filter: brightness(.88); }
+[data-theme='escuro'] .edge-top { filter: brightness(.7); }
+.library.calm :is(.codex, .codex *, .codex::after) { transition: none; }
+@media (prefers-reduced-motion: reduce) { :is(.codex, .codex *, .codex::after) { transition: none; } }
+/* Ajustes desta forma, no popover: dois por linha. */
+.pop:has(.duo) { width: 36rem; } .pop .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s6); } .duo .guides:nth-of-type(n + 3) { grid-column: 1 / -1; }
+@media (max-width: 560px) { .pop .duo { grid-template-columns: minmax(0, 1fr); } }

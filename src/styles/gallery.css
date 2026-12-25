@@ -1,0 +1,74 @@
+/* A galeria: um livro no centro, os vizinhos em profundidade. gallery.js escreve o lugar de cada um; aqui fica a matéria. */
+.library:not(.bare)[data-view='flow'] .resume { display: none; }
+.gallery { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, calc(min(46dvh, max(60cqw, 20rem)) + 2.5rem)) auto auto; align-content: center; gap: clamp(.25rem, 1.6dvh, 1.5rem); padding-block: clamp(.25rem, 1.4dvh, 1.5rem) clamp(.5rem, 2.2dvh, 2rem); overflow: hidden; }
+.library[data-view='flow'] .above { border-color: transparent; } /* cabeçalho e galeria são um ambiente só */
+
+/* ---------- palco ---------- */
+.podium { position: relative; min-height: 0; overflow: hidden; cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; outline: none; }
+.podium.held, .podium.held .tome { cursor: grabbing; }
+.tome { position: absolute; left: 50%; display: block; transform-style: preserve-3d; will-change: transform; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+.tome[aria-hidden] { pointer-events: none; }
+/* A transparência fica nas faces: no livro inteiro ela achataria a profundidade. */
+.tome > * { opacity: var(--near, 1); }
+.tome .volume, .tome:is(:hover, :focus-visible) > .volume { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; translate: none; transition: none; filter: none; border-radius: 2px 3px 3px 2px; box-shadow: none; backface-visibility: hidden; }
+.haze { position: absolute; inset: 0; border-radius: 2px 3px 3px 2px; background: var(--bg); transform: translateZ(.4px); will-change: opacity; pointer-events: none; }
+/* Lombada e folhas: faces de verdade, que só aparecem quando o livro gira. */
+.edge { position: absolute; top: 0; bottom: 0; width: var(--thick); transform-origin: 0 50%; transform: rotateY(90deg); }
+.edge.binding { left: 0; background: linear-gradient(90deg, rgb(30 22 12 / .12), rgb(30 22 12 / .42)), var(--wrap, none) 0 0 / 4000% 100% no-repeat, var(--cloth); }
+.edge.leaves { left: 100%; top: 2px; bottom: 2px; background: linear-gradient(90deg, rgb(30 22 12 / .1), rgb(30 22 12 / .4)), repeating-linear-gradient(90deg, var(--edge-c) 0 2px, var(--edge-b) 2px 3px); }
+/* O livro pousa numa mesa que não se vê: só a sombra a revela. */
+.ground { position: absolute; left: -9%; right: -9%; bottom: -1.125rem; height: 2.25rem; background: radial-gradient(50% 50% at 50% 50%, var(--contact), var(--drop) 45%, transparent); pointer-events: none; }
+.picking .tome { opacity: 1; } .picking .gallery { padding-bottom: 5.5rem; } /* a bandeja da seleção fica embaixo */
+.tome.marked .volume { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- legenda ---------- */
+/* Tudo no eixo do livro. Cada parte tem lugar reservado: trocar de livro não move nada. O título curto encosta no autor. */
+.legend { display: grid; justify-items: center; padding: 0 var(--page); text-align: center; }
+.legend .name { display: grid; align-items: end; justify-items: center; width: min(40rem, 100%); height: 2lh; font: var(--w-serif) var(--name, 1.75rem)/1.2 var(--serif); }
+.legend h3 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; overflow: hidden; font: inherit; letter-spacing: -.012em; overflow-wrap: anywhere; text-wrap: balance; }
+.legend .author:empty { order: -1; } /* sem autor, a folga vai para cima do título */
+.legend .author { height: 1.6em; margin-top: var(--s1); max-width: min(36rem, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend .meta { font-size: var(--fs-meta); line-height: 1.5; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend .gauge { width: 13rem; margin: var(--s2) 0 var(--s4); } .legend .unread { visibility: hidden; }
+.legend .act { margin: 0; gap: var(--s1); padding-left: calc(var(--target) + var(--s1)); } /* o botão fica no eixo; o menu, ao lado */
+.legend .act .primary { margin: 0; min-width: 10.5rem; min-height: 2.5rem; justify-content: center; } .legend .more { color: var(--muted); }
+.legend .act:not(:has(.more)) { padding: 0; }
+
+/* ---------- navegação ---------- */
+.travel { justify-self: center; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s2); align-items: center; width: min(26rem, 100% - 2 * var(--page)); }
+.travel.alone { visibility: hidden; }
+.travel button { padding: 0; min-width: var(--target); color: var(--muted); } .travel button:hover { color: var(--text); } .travel .scrub + button svg { rotate: 180deg; }
+.travel [aria-disabled='true'] { opacity: .4; }
+.travel .scrub { height: var(--target); --knob: 1rem; } .travel .scrub input::-webkit-slider-thumb { scale: .8; } .travel .scrub:is(:hover, :focus-within) input::-webkit-slider-thumb { scale: 1; }
+.tally { grid-column: 1 / -1; justify-self: center; margin-top: -.625rem; font-size: .9375rem; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* ---------- última leitura, no cabeçalho ---------- */
+.lately { position: relative; } .lately > button { color: var(--muted); font-weight: var(--w-text); } .lately > button:is(:hover, [aria-expanded='true']) { color: var(--text); } .masthead .lately [aria-expanded='true'] { background: var(--hover); }
+.last-read { position: absolute; top: calc(100% + var(--s1)); right: 0; z-index: 9; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: center; width: min(23rem, 100vw - 2rem); padding: var(--s4); background: var(--elevated); border-radius: var(--r-m); box-shadow: 0 0 0 1px var(--border), 0 14px 32px -12px var(--contact); transition: opacity var(--fast) var(--ease); }
+.last-read::before { content: ''; position: absolute; inset: -.5rem 0 auto; height: .5rem; } /* ponte: o mouse passa do botão ao resumo sem fechá-lo */
+@starting-style { .last-read { opacity: 0; } }
+.last-read .volume { width: min(5rem, 7.25rem / var(--ratio)); } .last-read > div { display: grid; min-width: 0; }
+.last-read b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: var(--w-serif) var(--fs-name)/1.3 var(--serif); overflow-wrap: anywhere; }
+.last-read .author { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .last-read .place { margin: var(--s1) 0; font-size: .9375rem; color: var(--muted); }
+.last-read .primary { justify-self: start; margin-top: var(--s3); min-height: 2.5rem; }
+
+/* ---------- temas ---------- */
+[data-theme='escuro'] .edge { filter: brightness(.62); }
+[data-theme='escuro'] .tome .volume::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgb(18 18 17 / .1); }
+[data-theme='contraste'] .haze { display: none; }
+
+.detail .more-facts { display: grid; margin-top: var(--s2); color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+
+/* ---------- larguras e alturas ---------- */
+@container biblioteca (max-width: 46rem) { .legend { --name: 1.375rem; } .lately > button span { position: absolute; clip-path: inset(50%); } .lately > button { padding: 0; } .last-read { right: -6rem; } }
+@container biblioteca (26rem < width <= 46rem) { .masthead:has(.lately:not([hidden])) .brand svg { display: none; } }
+@media (min-height: 1200px) { .legend { --name: 2rem; } }
+@media (max-height: 860px) { .legend { --name: 1.5rem; } }
+@media (max-height: 740px) { .legend { --name: 1.375rem; } .legend .gauge { margin: var(--s1) 0 var(--s3); } .legend .author { margin: 0; } }
+@media (max-height: 640px) { .legend .name { height: 1lh; } .legend h3 { display: block; white-space: nowrap; text-overflow: ellipsis; } }
+/* Janela muito baixa: a legenda vira uma linha, e a altura fica para os livros. */
+@media (max-height: 620px) and (min-width: 700px) {
+  .legend { grid-template: 'nome medida agir' auto 'autor barra agir' auto / minmax(0, 1fr) auto auto; justify-items: start; align-items: center; column-gap: var(--s5); text-align: left; }
+  .legend .name { grid-area: nome; justify-items: start; } .legend .author { grid-area: autor; } .legend .meta { grid-area: medida; } .legend .gauge { grid-area: barra; margin: 0; } .legend .act { grid-area: agir; padding: 0; }
+  .tally { display: none; }
+}
