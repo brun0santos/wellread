@@ -113,16 +113,16 @@ export const chapterOf = (chapters, page) => chapters.find((c) => c.page === pag
 
 /** O id é o par livro e página: nunca há dois marcadores na mesma página. */
 export const markId = (doc, page) => `fita:${doc}:${page}`;
-/** `page` é a posição real no PDF; `label`, o número impresso quando é outro (“xii”). Um por página: o id diz qual. */
+/** `page` é a folha do PDF; `label`, o número impresso quando é outro (“xii”, “253”) ou “folha 3” quando não há. Um por página: o id diz qual. */
 export const newMark = (doc, page, more = {}, now = Date.now()) => ({ id: markId(doc, page), doc, kind: 'mark', page, label: '', name: '', chapter: '', created: now, updated: now, ...more });
 export const markTitle = (m) => m.name || pageText(m);
-export const pageText = (m) => `Página ${m.page}${m.label ? ` (impressa: ${m.label})` : ''}`;
+export const pageText = (m) => (/^folha /.test(m.label) ? `Folha ${m.page}` : `Página ${m.label || m.page}`);
 
 /** Marcadores que combinam com a busca, na ordem pedida. Um número procura a página; palavras, o nome e o capítulo. */
 export function pickMarks(marks, { query = '', sort = 'page' } = {}) {
   const terms = fold(query.trim()).split(/\s+/).filter(Boolean);
   return marks.filter((m) => {
-    const words = fold(`pagina ${m.name} ${m.chapter}`).split(/\s+/), pages = [`${m.page}`, fold(m.label || '')];
-    return terms.every((t) => (/^\d+$/.test(t) ? [...pages, ...words] : [...words, pages[1]]).some((w) => (/^\d+$/.test(t) ? w.startsWith(t) : w.includes(t))));
+    const words = fold(`pagina ${m.name} ${m.chapter}`).split(/\s+/), pages = m.label ? fold(m.label).split(' ') : [`${m.page}`];
+    return terms.every((t) => (/^\d+$/.test(t) ? [...pages, ...words] : [...words, ...pages]).some((w) => (/^\d+$/.test(t) ? w.startsWith(t) : w.includes(t))));
   }).sort(sort === 'recent' ? (a, b) => (b.created || 0) - (a.created || 0) || a.page - b.page : (a, b) => a.page - b.page);
 }

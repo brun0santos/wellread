@@ -18,13 +18,13 @@ export function ribbon(side, toggle) {
   const el = h('button', { class: `ribbon ${side}`, hidden: true, 'aria-pressed': 'false', onclick: (e) => { if (!e.detail) toggle(+el.dataset.page); }, onmousedown: (e) => e.preventDefault(), onpointerleave: () => el.classList.remove('spent') }, h('i'));
   return el;
 }
-export function tag(el, no, on) {
+export function tag(el, no, on, name = `página ${no}`) {
   el.hidden = !no;
   if (!no) return;
   if (+el.dataset.page !== no) el.classList.remove('spent');
   el.dataset.page = no;
   el.setAttribute('aria-pressed', `${!!on}`);
-  el.setAttribute('aria-label', `Marcador da página ${no}`);
+  el.setAttribute('aria-label', `Marcador da ${name}`);
 }
 export function pull(el, on) {
   // Depois de tirar, a fita translúcida espera o mouse sair: senão pareceria que nada mudou.
@@ -66,7 +66,7 @@ export class Book {
     const l = page - (page % 2);
     return [l >= 1 ? l : null, l + 1 <= this.total ? l + 1 : null];
   }
-  get label() { const p = this.pair().filter(Boolean); return p.join('–'); }
+  get label() { const p = this.pair().filter(Boolean); return this.hooks.label(p); }
 
   async start(page) {
     const { pdf } = await this.source;
@@ -300,9 +300,9 @@ export class Book {
     const c = this.#compose(no);
     face.canvas.width = c.width; face.canvas.height = c.height;
     face.canvas.getContext('2d').drawImage(c, 0, 0);
-    face.canvas.setAttribute('aria-label', no ? `Página ${no} do PDF` : 'Folha em branco');
+    face.canvas.setAttribute('aria-label', no ? `${this.hooks.named(no)} do livro` : 'Folha em branco');
     face.no = no;
-    tag(face.ribbon, no, this.hooks.bookmarked(no));
+    tag(face.ribbon, no, this.hooks.bookmarked(no), no ? this.hooks.inText(no) : '');
     face.el.classList.toggle('blank', !no);
   }
 

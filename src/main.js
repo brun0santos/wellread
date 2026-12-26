@@ -35,6 +35,8 @@ import { remapper } from './remap.js';
 // O leitor e o pdf.js não são necessários para mostrar a biblioteca: vêm em segundo plano, logo depois dela.
 const pdfKit = () => import('./pdf.js'), readerKit = () => import('./reader.js');
 const openPdf = async (...a) => (await pdfKit()).openPdf(...a), extract = async (...a) => (await pdfKit()).extract(...a), draw = async (...a) => (await pdfKit()).draw(...a);
+// Sem a numeração impressa o livro continua utilizável, contando folhas.
+const foliosOf = async (pdf) => (await pdfKit()).foliosOf(pdf).catch((e) => { console.warn(e); return null; });
 
 const app = document.getElementById('app');
 const fileInput = document.getElementById('file');
@@ -64,7 +66,7 @@ async function openBook(doc, file) {
 
 /* ---------- abrir arquivos ---------- */
 
-const META = 1; // sobe quando a leitura dos dados do livro melhora
+const META = 2; // sobe quando a leitura dos dados do livro melhora
 /** O que o PDF declara de si. A data de criação do arquivo não entra: não é a de publicação. */
 async function declared(pdf) {
   const { info, metadata } = (await pdf.getMetadata().catch(() => null)) || {}, xmp = (k) => metadata?.get?.(k) || '';
@@ -94,7 +96,7 @@ async function fillDetails(docs) {
       try {
         const found = await detailsOf(pdf, d.fileName || got.name, blocks), kept = [...(d.edited || [])];
         const own = !kept.includes('title') && d.title === oldTitle(got.name, blocks);
-        Object.assign(more, { fileName: found.fileName });
+        Object.assign(more, { fileName: found.fileName, folios: await foliosOf(pdf) });
         if (own) Object.assign(more, { title: found.title, subtitle: found.subtitle });
         // Autor em branco num PDF que o declara: foi a pessoa quem apagou.
         if (d.author === '' && describe({ fileName: '', info: await declared(pdf) }).author) kept.push('author');
@@ -223,7 +225,7 @@ async function upgrade(doc, file, old, notes) {
       const map = same ? { part: (p) => [p], point: (i, off = 0) => ({ i: Math.max(0, i), off }) } : remapper(old, blocks), marks = notes.filter((n) => n.parts);
       const moved = marks.map((n) => ({ ...n, parts: n.parts.flatMap(map.part) })).filter((n) => n.parts.length);
       const at = map.point(Math.min(doc.pos || 0, old.length - 1), doc.off || 0);
-      const next = { ...doc, pages: pdf.numPages, page: Math.min(doc.page || 1, pdf.numPages), pos: at.i, off: at.off };
+      const next = { ...doc, pages: pdf.numPages, folios: await foliosOf(pdf), page: Math.min(doc.page || 1, pdf.numPages), pos: at.i, off: at.off };
       await db.replaceText(next, text, moved);
       Object.assign(doc, next);
       for (const n of moved) Object.assign(marks.find((m) => m.id === n.id), n);
@@ -268,7 +270,7 @@ async function importFile(file, status, { shelf = '', handle, signal } = {}) {
   if (password !== undefined) secrets.set(id, password);
   try {
     const { blocks, lang } = await extract(pdf, (n, total) => status(`Preparando a página ${n} de ${total}`, n / total), signal);
-    const details = await detailsOf(pdf, file.name, blocks), cover = await coverOf(pdf), colours = cover ? await dyeOf(cover) : {};
+    const details = await detailsOf(pdf, file.name, blocks), folios = await foliosOf(pdf), cover = await coverOf(pdf), colours = cover ? await dyeOf(cover) : {};
     signal?.throwIfAborted();
     // Primeiro o arquivo, depois as fichas, todas juntas. Interrompido no meio, sobra um arquivo solto, que vault.tidyUp recolhe.
     await vault.working(async () => {
@@ -280,7 +282,7 @@ async function importFile(file, status, { shelf = '', handle, signal } = {}) {
         });
         await db.addDocument({
           id, lang, pages: pdf.numPages, ...(password !== undefined && { locked: true }), ...(keep && { password }),
-          shelf, ...details, ...colours, ratio: ratio || undefined,
+          shelf, ...details, folios, ...colours, ratio: ratio || undefined,
           added: Date.now(), opened: Date.now(), pos: 0, pct: 0,
         }, card, { id, blocks, format: FORMAT });
       } catch (e) { await vault.removeBook(id).catch(() => {}); throw e; }
@@ -303,7 +305,7 @@ async function openPrivate(file) {
     const { pdf, password, close } = await openPdf(file);
     try {
       const { blocks, lang } = await extract(pdf, (n, total) => wait.set(`Preparando a página ${n} de ${total}`, n / total), stop.signal);
-      const doc = { id: db.privateId(), private: true, lang, password, pages: pdf.numPages, ...(await detailsOf(pdf, file.name, blocks)), pos: 0, pct: 0, opened: Date.now() };
+      const doc = { id: db.privateId(), private: true, lang, password, pages: pdf.numPages, folios: await foliosOf(pdf), ...(await detailsOf(pdf, file.name, blocks)), pos: 0, pct: 0, opened: Date.now() };
       await db.put('docs', doc);
       session = { doc, file, blocks };
     } finally { close(); }

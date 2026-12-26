@@ -5,12 +5,13 @@ import { h, icon, toast, ask, openMenu, menuButton, fade } from './ui.js';
 import { settings, set, onSettings, settingsPanel, nudgeSize, paintRange, isDark, LAYOUTS } from './settings.js';
 import { BULLET } from './extract.js';
 import { Pages } from './pages.js';
+import { shortFolio, named, inText, together, span, lastFolio, sheetOf } from './folios.js';
 import { Book, ribbon, tag, pull } from './book.js';
 import { Marks, markList } from './marks.js';
 import { Geometry, wholeWords } from './geometry.js';
 import { TOOLS, touches, drawStroke, INKS, MARKS } from './ink.js';
 import { toolArt } from './tools.js';
-import { openPdf, draw } from './pdf.js';
+import { openPdf, draw, foliosOf } from './pdf.js';
 import { nightPage } from './night.js';
 import * as catalog from './catalog.js';
 import { Chrome } from './chrome.js';
@@ -200,7 +201,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   }
 
   const captionOf = (b) => [blocks[b.i + 1], blocks[b.i - 1]].find((x) => x?.kind === 'cap');
-  const nameOf = (b) => (b.scanned ? `Página ${b.page}, digitalizada` : b.whole ? `Página ${b.page}, como no original` : b.table ? 'Tabela' : b.math ? 'Equação' : b.drawing ? 'Desenho' : 'Figura');
+  const nameOf = (b) => (b.scanned ? `${named(doc, b.page)}, digitalizada` : b.whole ? `${named(doc, b.page)}, como no original` : b.table ? 'Tabela' : b.math ? 'Equação' : b.drawing ? 'Desenho' : 'Figura');
   // Leitor de tela: a legenda diz o que é; tabela e equação levam também o que está escrito nelas.
   const describe = (b) => [captionOf(b)?.text || nameOf(b), (b.table || b.math) && b.text].filter(Boolean).join('. ');
   function figure(b, i) {
@@ -240,7 +241,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
     if (fresh) { parts.push(h('div', { class: 'part' })); article.append(parts.at(-1)); wordsIn = 0; }
     wordsIn += b.text.length / 6;
     if (fresh || +section.dataset.page !== b.page) {
-      section = h('section', { data: { page: b.page } }, h('p', { class: 'folio' }, `Página ${b.page}`));
+      section = h('section', { data: { page: b.page } }, h('p', { class: 'folio' }, named(doc, b.page)));
       if (sections.at(-1)?.dataset.page === `${b.page}`) section.firstChild.remove(); // a página continua: o número já apareceu
       sections.push(section);
       parts.at(-1).append(section);
@@ -249,7 +250,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
     else { els.push(h(TAGS[b.kind] || 'p', { class: `b ${b.kind}`, data: { i, level: b.level } })); fill(i); }
     if (b.kind === 'code' && b.text.split('\n').length < 8) els[i].classList.add('short');
     section.append(els[i]);
-    if (b.lost && !mostlyLost) section.append(h('p', { class: 'lost' }, 'Parte desta página não pôde virar texto. ', h('button', { onclick: () => original(b.page) }, `Ver a página ${b.page} original`)));
+    if (b.lost && !mostlyLost) section.append(h('p', { class: 'lost' }, 'Parte desta página não pôde virar texto. ', h('button', { onclick: () => original(b.page) }, `Ver a ${inText(doc, b.page)} original`)));
   });
   const scanned = blocks.filter((b) => b.scanned).length;
   if (scanned) {
@@ -286,6 +287,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   const book = new Book({
     source, total: doc.pages, fit: settings.fit, trim: doc.trim,
     hooks: {
+      label: (list) => together(doc, list), named: (no) => named(doc, no), inText: (no) => inText(doc, no),
       colors() {
         const { base, lit, tone, now } = lamp;
         return { paper: lit.paper, ink: lit.ink, dark: isDark(), base, glow: now.light < 100 || now.warmth ? shade('#ffffff', tone) : null, figures: settings.lightFigures };
@@ -367,27 +369,36 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
     showTicks();
     track();
   }).catch(() => {}).then(() => { if (!life.signal.aborted) marks.complete(markInfo); });
-  // A numeração impressa pode ser outra: “xii”, ou começar de novo depois do prefácio.
-  let labels = null;
-  source.then(({ pdf }) => pdf.getPageLabels()).then((found) => { if (found && !life.signal.aborted) { labels = found; marks.complete(markInfo); } }).catch(() => {});
+  // Livros guardados antes de o número impresso ser lido: ele chega logo depois de abrir, e tudo o que mostra página é refeito.
+  if (doc.folios === undefined) source.then(({ pdf }) => foliosOf(pdf)).then((found) => {
+    if (life.signal.aborted) return;
+    doc.folios = found;
+    save();
+    if (!found) return;
+    for (const s of sections) { const el = s.querySelector('.folio'); if (el) el.textContent = named(doc, +s.dataset.page); }
+    marks.complete(markInfo);
+    if (panel) renderPanel();
+    track();
+    if (isBook()) book.refresh();
+  }).catch((e) => console.warn(e));
   function chapterAt(page) {
     const at = !isBook() && chapters[0]?.i !== undefined ? chapters.findLast((c) => c.i <= current) : catalog.chapterOf(chapters, page);
     if (!at) return null;
     const next = chapters.find((c) => c.page > at.page), end = next ? Math.max(at.page, next.page - 1) : doc.pages;
-    return { title: at.title, range: at.page === end ? `página ${end}` : `páginas ${at.page} a ${end}` };
+    return { title: at.title, range: span(doc, at.page, end) };
   }
   let scrubbing = false;
   function showProgress(page, pct) {
     const at = chapterAt(page);
     chapterLine.hidden = !at;
     if (at) chapterLine.replaceChildren(h('span', {}, at.title), `, ${at.range}`);
-    railInfo.textContent = `${pct}% de ${doc.pages} ${doc.pages === 1 ? 'página' : 'páginas'}`;
+    railInfo.textContent = `${pct}% de ${lastFolio(doc)} ${lastFolio(doc) === 1 ? 'página' : 'páginas'}`;
     if (!scrubbing) moveRail(page);
   }
   function moveRail(page) {
     rail.value = page;
     railBox.style.setProperty('--p', doc.pages > 1 ? (page - 1) / (doc.pages - 1) : 1);
-    rail.setAttribute('aria-valuetext', `Página ${page} de ${doc.pages}${chapterAt(page) && isBook() ? `, ${chapterAt(page).title}` : ''}`);
+    rail.setAttribute('aria-valuetext', `${named(doc, page)} de ${lastFolio(doc)}${chapterAt(page) && isBook() ? `, ${chapterAt(page).title}` : ''}`);
   }
   function showTicks() {
     const starts = [...new Set(chapters.map((c) => c.page))].filter((p) => p > 1);
@@ -397,9 +408,9 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   // Uma tela pode juntar o fim de uma página do PDF e o começo da outra.
   function whereNow() {
     const { from, to, piece } = flow.view(), a = geo.pageOf(from.i, from.off), b = Math.max(a, blocks[to].page);
-    if (b > a) return [h('span', {}, `Páginas ${a}–${b}`), h('small', {}, `de ${doc.pages}`)];
+    if (b > a) return [h('span', {}, span(doc, a, b).replace(/^./, (c) => c.toUpperCase()).replace(/ a (?=\d+$)/, '–')), h('small', {}, `de ${lastFolio(doc)}`)];
     const section = sections.find((x) => +x.dataset.page === a && x.parentNode === parts[flow.open]), p = section ? piece(section) : { of: 0 };
-    return [h('span', {}, `Página ${a}`), h('small', {}, p.of > 1 && p.at >= 0 ? `parte ${p.at + 1} de ${p.of}` : `de ${doc.pages}`)];
+    return [h('span', {}, named(doc, a)), h('small', {}, p.of > 1 && p.at >= 0 ? `parte ${p.at + 1} de ${p.of}` : `de ${lastFolio(doc)}`)];
   }
 
   function track() {
@@ -417,10 +428,10 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
       els[(current = next)].classList.add('current');
       if (flat) { prevButton.disabled = flow.first; nextButton.disabled = flow.last; }
       else { flow.pin = { i: current, off: 0 }; prevButton.disabled = scrollY < 4; nextButton.disabled = end; }
-      pageButton.replaceChildren(...(flat ? whereNow() : [h('span', {}, `Página ${blocks[current].page}`), h('small', {}, `de ${doc.pages}`)]));
+      pageButton.replaceChildren(...(flat ? whereNow() : [h('span', {}, named(doc, blocks[current].page)), h('small', {}, `de ${lastFolio(doc)}`)]));
     }
     const page = pageNow(), last = isBook() ? visiblePages().at(-1) : page;
-    pageButton.setAttribute('aria-label', `${isBook() ? 'Página ' : ''}${[...pageButton.childNodes].map((n) => n.textContent).join(', ')}. Ir para outra página`);
+    pageButton.setAttribute('aria-label', `${isBook() && !/^folha/.test(book.label) ? 'Página ' : ''}${[...pageButton.childNodes].map((n) => n.textContent).join(', ')}. Ir para outra página`);
     showMarks(page);
     const pct = end ? 100 : Math.min(99, Math.round(isBook() ? (last / doc.pages) * 100 : (current / Math.max(1, blocks.length - 1)) * 100));
     showProgress(page, pct);
@@ -461,7 +472,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
 
   let arriving = 0; // página marcada que a pessoa acabou de escolher na lista
   const markInfo = (page) => {
-    const label = labels?.[page - 1] || '';
+    const label = shortFolio(doc, page);
     return { label: label === `${page}` ? '' : label, chapter: catalog.chapterOf(chapters, page)?.title || '' };
   };
   const marksHere = () => (isBook() ? visiblePages() : [pageNow()]);
@@ -480,7 +491,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   function markItems(pages) {
     const one = pages.length < 2, side = (k) => (one ? '' : k ? ' (direita)' : ' (esquerda)');
     return [
-      ...pages.map((no, k) => ({ label: `${marks.has(no) ? 'Tirar da' : 'Marcar a'} página ${no}${side(k)}`, icon: 'mark', on: marks.has(no), run: () => toggleMark(no) })),
+      ...pages.map((no, k) => ({ label: `${marks.has(no) ? 'Tirar da' : 'Marcar a'} ${inText(doc, no)}${side(k)}`, icon: 'mark', on: marks.has(no), run: () => toggleMark(no) })),
       { label: marks.list.length ? `Ver todos os marcadores (${marks.list.length})` : 'Ver os marcadores', icon: 'list', line: true, run: allMarks }];
   }
   // Com uma página à vista o botão marca na hora; com duas, pergunta qual.
@@ -494,11 +505,11 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   function showMarks(page) {
     const pages = marksHere(), some = pages.some((no) => marks.has(no)), many = pages.length > 1;
     markButton.setAttribute('aria-pressed', `${some}`);
-    markButton.setAttribute('aria-label', many ? `Marcar a página ${pages[0]} ou ${pages[1]}` : some ? 'Tirar o marcador desta página' : 'Marcar esta página');
+    markButton.setAttribute('aria-label', many ? `Marcar a ${inText(doc, pages[0])} ou a ${inText(doc, pages[1])}` : some ? 'Tirar o marcador desta página' : 'Marcar esta página');
     markButton.dataset.tip = many ? 'Marcar uma das páginas' : some ? 'Tirar o marcador' : 'Marcar esta página';
     if (many) markButton.setAttribute('aria-haspopup', 'menu'); else { markButton.removeAttribute('aria-haspopup'); markButton.removeAttribute('aria-expanded'); }
     markMore.hidden = many;
-    tag(sheetRibbon, !isBook() && paged() ? page : 0, marks.has(page));
+    tag(sheetRibbon, !isBook() && paged() ? page : 0, marks.has(page), inText(doc, page));
     markView?.here();
     if (arriving && pages.includes(arriving) && !book.flip) { const no = arriving; arriving = 0; if (marks.has(no) && isBook()) requestAnimationFrame(() => book.nod(no)); }
   }
@@ -635,7 +646,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   }
 
   function exportNotes() {
-    const body = sorted().map((n) => `${n.text.split('\n').map((l) => `> ${l}`).join('\n>\n')}\n\n${n.note ? `${n.note}\n\n` : ''}Página ${n.page}`).join('\n\n---\n\n');
+    const body = sorted().map((n) => `${n.text.split('\n').map((l) => `> ${l}`).join('\n>\n')}\n\n${n.note ? `${n.note}\n\n` : ''}${named(doc, n.page)}`).join('\n\n---\n\n');
     const url = URL.createObjectURL(new Blob([`# Anotações: ${doc.title}\n\n${body}\n`], { type: 'text/markdown' }));
     h('a', { href: url, download: `Anotações - ${doc.title}.md` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -886,10 +897,10 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
     const heads = blocks.filter((b) => HEAD.test(b.kind));
     const link = (label, run, cls, extra) => h('li', { class: cls }, h('button', { onclick: () => { run(); leave(); } }, h('span', {}, label), extra && h('small', {}, extra)));
     const out = [];
-    if (heads.length > 1) out.push(h('ol', { class: 'toc' }, heads.map((b) => link(titleOf(b), () => goTo(b.i), b.kind, `${b.page}`))));
+    if (heads.length > 1) out.push(h('ol', { class: 'toc' }, heads.map((b) => link(titleOf(b), () => goTo(b.i), b.kind, shortFolio(doc, b.page)))));
     else {
       out.push(h('p', { class: 'hint' }, 'Este PDF não tem títulos reconhecíveis. Vá direto para uma página:'),
-        h('ol', { class: 'pages' }, Array.from({ length: doc.pages }, (_, k) => link(`${k + 1}`, () => goToPage(k + 1)))));
+        h('ol', { class: 'pages' }, Array.from({ length: doc.pages }, (_, k) => link(shortFolio(doc, k + 1), () => goToPage(k + 1)))));
     }
     return out;
   }
@@ -941,9 +952,9 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
           setTimeout(() => editNote(n), isBook() ? 950 : 120);
         } },
           h('q', {}, n.text.length > 220 ? `${n.text.slice(0, 220)}…` : n.text),
-          n.note && h('p', {}, n.note), h('small', {}, `Página ${n.page}`))))) : '',
+          n.note && h('p', {}, n.note), h('small', {}, named(doc, n.page)))))) : '',
       drawn.length ? h('h3', {}, 'Páginas com desenhos') : '',
-      drawn.length ? h('ul', { class: 'pages' }, drawn.map((no) => h('li', {}, h('button', { onclick: () => { if (!isBook()) set('view', 'livro'); book.goTo(no); leave(); } }, h('span', {}, `${no}`))))) : '',
+      drawn.length ? h('ul', { class: 'pages' }, drawn.map((no) => h('li', {}, h('button', { onclick: () => { if (!isBook()) set('view', 'livro'); book.goTo(no); leave(); } }, h('span', {}, shortFolio(doc, no)))))) : '',
       notes.length ? h('button', { class: 'wide', onclick: exportNotes }, 'Baixar anotações') : ''];
   }
 
@@ -1032,7 +1043,7 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
     stir();
     const page = +rail.value, at = chapters.find((c) => c.page === page) || chapters.findLast((c) => c.page < page);
     moveRail(page);
-    railTip.replaceChildren(h('b', {}, `Página ${page}`), at ? h('span', {}, at.title) : '');
+    railTip.replaceChildren(h('b', {}, named(doc, page)), at ? h('span', {}, at.title) : '');
     railTip.hidden = false;
   });
   rail.addEventListener('change', () => { scrubbing = false; railTip.hidden = true; goToPage(+rail.value); track(); });
@@ -1077,11 +1088,12 @@ export function openReader(app, { doc, cover, blocks, file, notes: stored, marks
   function renderSwap() { swap.replaceChildren(icon(isBook() ? 'type' : 'book'), h('span', {}, isBook() ? 'Ler em texto' : 'Página original')); }
 
   function askPage() {
-    const input = h('input', { type: 'number', min: '1', max: `${doc.pages}`, 'aria-label': 'Número da página', inputmode: 'numeric' });
-    input.value = pageNow();
+    // Vale o número impresso. O campo é de texto porque ele pode ser “xii”.
+    const input = h('input', { type: 'text', autocomplete: 'off', 'aria-label': 'Número da página', inputmode: doc.folios?.some((r) => /^\D+$/.test(r[1])) ? 'text' : 'numeric' });
+    input.value = shortFolio(doc, pageNow()).replace(/^folha .*/, '');
     float.dataset.mode = 'page';
-    float.replaceChildren(h('form', { class: 'editor go', onsubmit: (e) => { e.preventDefault(); const no = Math.round(+input.value); hideFloat(); if (no) goToPage(Math.min(doc.pages, Math.max(1, no))); } },
-      h('label', {}, `Ir para a página (1 a ${doc.pages})`, h('div', { class: 'row' }, input, h('button', { class: 'primary' }, 'Ir'))),
+    float.replaceChildren(h('form', { class: 'editor go', onsubmit: (e) => { e.preventDefault(); const no = sheetOf(doc, input.value); hideFloat(); if (no) goToPage(no); } },
+      h('label', {}, `Ir para a página (1 a ${lastFolio(doc)})`, h('div', { class: 'row' }, input, h('button', { class: 'primary' }, 'Ir'))),
       h('p', {}, timeLeft())));
     placeFloat(pageButton.getBoundingClientRect());
     input.select();

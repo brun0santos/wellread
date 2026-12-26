@@ -7,6 +7,7 @@ import { h, icon, toast, ask, brand, openMenu, menuButton, popButton } from './u
 import { plant, phantom } from './decor.js';
 import { DEMO, own } from './place.js';
 import { themePicker, toggle } from './settings.js';
+import { named, inText, lastFolio } from './folios.js';
 import { STATES, SORTS, stateOf, count, fold, pickBooks, whenOf, timeText, GROUPS, LOOSE, groupBooks } from './catalog.js';
 import { tidy, oneOf, keyOf, flag } from './prefs.js';
 import { arrange, between, neighbour, hash, SIZES, listCols, BOUND } from './rows.js';
@@ -37,9 +38,9 @@ const NEW = '\u0000nova';
 
 const reading = (d) => stateOf(d) === STATES[0];
 const done = (d) => stateOf(d) === STATES[2];
-const placeOf = (d) => (done(d) ? 'Leitura concluída' : reading(d) ? `Página ${d.page || 1} de ${d.pages}` : count(d.pages, 'página', 'páginas'));
+const placeOf = (d) => (done(d) ? 'Leitura concluída' : reading(d) ? `${named(d, d.page || 1)} de ${lastFolio(d)}` : count(d.pages, 'página', 'páginas'));
 const startOf = (d) => (done(d) ? 'Ler novamente' : reading(d) ? 'Continuar lendo' : 'Começar a ler');
-const progressOf = (d) => (done(d) ? 'Concluído' : reading(d) ? (d.pct ? `${d.pct}% lido` : `Na página ${d.page}`) : 'Para ler');
+const progressOf = (d) => (done(d) ? 'Concluído' : reading(d) ? (d.pct ? `${d.pct}% lido` : `Na ${inText(d, d.page)}`) : 'Para ler');
 const shelfName = (value) => (value === FAV ? 'Favoritos' : value || LOOSE);
 
 // Sobrevivem a idas e voltas ao leitor. `only` é '' em “Sem prateleira”; `spots` guarda a rolagem de cada filtro.

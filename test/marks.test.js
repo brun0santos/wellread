@@ -14,17 +14,17 @@ test('um marcador por página, e o nome é opcional', () => {
   assert.equal(newMark('a', 5).id, markId('a', 5));
   assert.notEqual(markId('a', 5), markId('b', 5));
   assert.equal(markTitle(list[0]), 'Definição de nó');
-  assert.equal(markTitle(list[1]), 'Página 3 (impressa: iii)');
+  assert.equal(markTitle(list[1]), 'Página iii');
   assert.equal(pageText(list[3]), 'Página 7');
 });
 test('ordem do livro e mais recentes; sem data fica no fim', () => {
   assert.deepEqual(pages(), [3, 7, 24, 240]);
   assert.deepEqual(pages({ sort: 'recent' }), [3, 24, 240, 7]);
 });
-test('busca por nome, capítulo, página real e impressa, sem acento', () => {
+test('busca por nome, capítulo e número que aparece na página, sem acento', () => {
   assert.deepEqual(pages({ query: 'definicao' }), [24]);
   assert.deepEqual(pages({ query: 'ARVORES' }), [24]);
-  assert.deepEqual(pages({ query: '24' }), [24, 240]);
+  assert.deepEqual(pages({ query: '24' }), [24]); // a folha 240 é a página 228
   assert.deepEqual(pages({ query: 'página 7' }), [7]);
   assert.deepEqual(pages({ query: '228' }), [240]);
   assert.deepEqual(pages({ query: 'iii' }), [3]);

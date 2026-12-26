@@ -46,6 +46,8 @@ export function cleanDoc(d) {
   out.title ||= 'Sem nome';
   out.lang = typeof d.lang === 'string' && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(d.lang) ? d.lang : 'pt-BR';
   if (whole(d.page, 1, out.pages)) out.page = d.page;
+  // Trechos [folha, número impresso], em ordem: ver folios.js.
+  if (d.folios === null || (Array.isArray(d.folios) && d.folios.length <= out.pages && d.folios.every((r, k, all) => Array.isArray(r) && r.length === 2 && whole(r[0], k ? all[k - 1][0] + 1 : 1, out.pages) && (whole(r[1], 1, 1e5) || (typeof r[1] === 'string' && /^[\w.:-]{0,20}$/.test(r[1])))))) out.folios = d.folios && d.folios.map(([a, b]) => [a, b]);
   if (Array.isArray(d.marks)) out.marks = d.marks.filter((p) => whole(p, 1, out.pages));
   if (Array.isArray(d.edited)) out.edited = d.edited.filter((k) => ['title', 'subtitle', 'author', 'publisher', 'year'].includes(k));
   if (d.dye && whole(d.dye.v, 0, 1e4) && ['main', 'second', 'ink'].every((k) => typeof d.dye[k] === 'string' && COLOUR.test(d.dye[k]))) out.dye = pick(d.dye, { v: Boolean, main: Boolean, second: Boolean, ink: Boolean });
