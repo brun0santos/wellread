@@ -2,6 +2,7 @@ import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ask } from './ui.js';
 import { readPage, buildBlocks, guessLang } from './extract.js';
+import { edgeNumbers, measure, pack } from './folios.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 const assets = new URL(`${import.meta.env.BASE_URL}pdfjs/`, location.href).href;
@@ -41,6 +42,15 @@ export async function openPdf(file, password, { remember = false, quiet = false 
   };
   const pdf = await task.promise;
   return { pdf, password: task.usedPassword ?? password, keep: task.keep, close: () => task.destroy() };
+}
+
+/** O número impresso em cada folha, no formato que a ficha do livro guarda (folios.js). */
+export async function foliosOf(pdf) {
+  const labels = await pdf.getPageLabels().catch(() => null);
+  return pack(await measure(pdf.numPages, async (no) => {
+    const page = await pdf.getPage(no);
+    return edgeNumbers((await page.getTextContent()).items, page.view);
+  }, labels));
 }
 
 /** Desenha a página inteira, ou só o recorte `box` (em pontos do PDF). */
