@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .vercel/
+.wrangler/
 
 # Copied from node_modules by `npm run assets`
 public/pdfjs/
@@ -13,5 +14,6 @@ playwright-report/
 
 # Local files
 .env*
+.dev.vars*
 *.log
 .DS_Store

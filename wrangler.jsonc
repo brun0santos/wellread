@@ -1,0 +1,21 @@
+{
+  // Wellread on Cloudflare Workers: static files only. No Worker code (`main`), bindings, storage or logs.
+  // The security headers come from vercel.json: the build turns them into dist/_headers.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wellread",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // The app's addresses come after the "#", so the server only ever sees "/". A missing file must answer 404:
+    // a page in the place of a script would break the offline copy.
+    "not_found_handling": "none"
+  },
+  // `wrangler deploy` creates the DNS record and the certificate.
+  "routes": [{ "pattern": "wellread.imbrunao.com", "custom_domain": true }],
+  // Each address has its own library, so the app is published at one address. Previews are public and start empty.
+  "workers_dev": false,
+  "preview_urls": true,
+  // What Wrangler itself would send to Cloudflare about this project.
+  "send_metrics": false,
+  "dependencies_instrumentation": { "enabled": false }
+}

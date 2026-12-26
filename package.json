@@ -20,13 +20,16 @@
   "homepage": "https://github.com/brun0santos/wellread#readme",
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "assets": "node scripts/copy-assets.mjs",
     "dev": "npm run assets && vite",
     "build": "npm run assets && vite build",
     "start": "npm run build && vite preview --port 4173 --open",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:check": "npm run build && wrangler deploy --dry-run",
+    "start:cloudflare": "npm run build && wrangler dev --port 4173",
     "test": "node --test test/*.test.js",
     "brand": "node scripts/make-brand.mjs",
     "test:e2e": "npm run build && playwright test",
@@ -43,6 +46,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
   }
 }
