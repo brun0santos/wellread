@@ -27,3 +27,5 @@ jobs:
       # Storage, privacy, security and offline use, in the Chrome that comes with the runner.
       # The immersive room needs a graphics card, so its tests run only on a computer.
       - run: npm run test:e2e -- inicio biblioteca numeracao offline privacidade seguranca --project=chrome
+      # Checks the Cloudflare configuration against the build. It publishes nothing and needs no account.
+      - run: npx wrangler deploy --dry-run
