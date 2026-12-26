@@ -95,7 +95,8 @@ The symbol is also written in `index.html`, for the opening screen. A test fails
 - **Bookmarks.** They live in `notes`, with `kind: 'mark'` and one id per book and page. Older ones (`docs.marks`) are converted when the book opens.
 - **Private session.** Its ids start with `privada`, and `db.js` keeps everything that belongs to them in memory. No screen has to remember this.
 - **Large PDFs.** Above 8 MB, PDF.js receives only the parts it asks for.
-- **Security policy.** `vercel.json` is the source. `vite.config.js` repeats it in the page and in `npm start`.
+- **Security policy.** `vercel.json` is the source of all headers. `vite.config.js` repeats the policy in the page and in `npm start`, and writes `dist/_headers` for Cloudflare. That file is read by the host and never served, so it stays out of the offline list.
+- **Missing files.** The host must answer 404, never the home page: the app's addresses come after the `#`, and HTML in the place of a script would break the offline copy.
 
 ### Names that must not change
 

@@ -11,7 +11,7 @@ Thank you for helping make digital reading better. Bug reports, ideas, design fe
 
 ## Local setup
 
-You need Node.js 22.13 or newer. Run `npm install` once, then:
+You need Node.js 22.19 or newer. Run `npm install` once, then:
 
 | Command | What it does |
 | --- | --- |

@@ -103,7 +103,7 @@ Wellread also:
 
 ### Run it on your computer
 
-1. Install [Node.js](https://nodejs.org) 22.13 or newer. Run `node --version` to check which one you have.
+1. Install [Node.js](https://nodejs.org) 22.19 or newer. Run `node --version` to check which one you have.
 2. Download the project and install its dependencies:
 
    ```sh
@@ -141,7 +141,7 @@ Your library stays in the browser and is not touched by an update.
 
 | Problem | What to do |
 | --- | --- |
-| `npm install` warns about the engine, or the build fails at once | Update Node.js to 22.13 or newer |
+| `npm install` warns about the engine, or the build fails at once | Update Node.js to 22.19 or newer |
 | It opens at another address, such as http://localhost:4174 | Port 4173 is in use. Stop the other program and run `npm start` again, or your library will look empty |
 | The page still shows the previous version | Choose **Atualizar** in the message that appears. Your library stays as it is |
 
@@ -291,6 +291,10 @@ npm run build     # production build in dist/
 
 Wellread is a static site. It needs no functions, database or environment variables.
 
+- **Cloudflare Workers:** `wrangler.jsonc` publishes `dist/` as [static assets](https://developers.cloudflare.com/workers/static-assets/), without any Worker code. Change `name` and `routes` to your own, then:
+  - From your computer: `npx wrangler login` once, then `npm run deploy`. `npm run deploy:check` validates everything without publishing, and `npm run start:cloudflare` runs the build in Cloudflare's local runtime.
+  - From GitHub, with Workers Builds: build command `npm run build`, deploy command `npx wrangler deploy`, and `npx wrangler preview` for the other branches.
+  - In the settings of the domain, turn off Web Analytics, Network Error Logging, Rocket Loader and Email Address Obfuscation. They add scripts to the page or make the browser send reports.
 - **Vercel:** import the repository. `vercel.json` already sets the build, the output folder and the security headers. Leave Web Analytics and Speed Insights off, because the security policy would block them.
 - **Other hosts:** run `npm ci` and `npm run build`, then serve `dist/` over HTTPS from the root of a domain. Copy the headers in `vercel.json` to your host, including `Cache-Control: no-cache` for `/sw.js`.
 
