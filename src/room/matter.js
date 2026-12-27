@@ -28,29 +28,44 @@ function load(url, { srgb = false, repeat = [1, 1] } = {}) {
   });
 }
 
-// Cor da parte clara de cada madeira, figura do veio e aspereza. Todas foscas.
-const WOODS = { walnut: ['#957a66', larga, 0.74], natural: ['#bba389', larga, 0.78], oak: ['#dcc8aa', fina, 0.8], ebony: ['#58514b', fina, 0.7] };
+/** Muda a conta da cor de um material padrão, logo depois de `after`. `key` separa os programas na placa de vídeo. */
+export function tweak(m, key, after, code) {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace(`#include <${after}>`, `#include <${after}>\n${code}`); };
+  m.customProgramCacheKey = () => key;
+  return m;
+}
+// O veio escuro da madeira é também mais quente que o claro: cada cor cai numa velocidade.
+const RICH = '{ vec3 g = clamp(sampledDiffuseColor.rgb / .62, 0., 1.3); diffuseColor.rgb = diffuse * pow(g, vec3(2.3, 2.75, 3.1)); }';
+// A pintura da parede não é igual em toda parte: manchas largas, quase invisíveis.
+const AGED = '{ float g = texture2D(bumpMap, vBumpMapUv * .37).r - .5, f = texture2D(bumpMap, vBumpMapUv).r - .5; diffuseColor.rgb *= 1. + g * .2 + f * .1; }';
+
+// Cor da parte clara de cada madeira, figura do veio e aspereza. O verniz acetinado pega a luz de raspão.
+const WOODS = { walnut: ['#86654e', larga, 0.52], natural: ['#b99a78', larga, 0.6], oak: ['#dcbf96', fina, 0.7], ebony: ['#5d4d42', fina, 0.55] };
 /** Tábua. `plain`: material simplificado, sem relevo. */
 export function board(kind, plain) {
   return once(`tabua ${kind} ${plain}`, () => {
     if (kind === 'plain') return new THREE.MeshStandardMaterial({ color: '#efedea', roughness: 0.88 });
     if (kind === 'stone') return new THREE.MeshStandardMaterial({ map: load(pedra, { srgb: true }), color: '#f2f0ec', roughness: 0.62 });
     const [color, figure, roughness] = WOODS[kind];
-    return new THREE.MeshStandardMaterial({ color, map: load(figure, { srgb: true }), roughness, ...(plain ? {} : { bumpMap: load(figure), bumpScale: 0.35 }) });
+    // Sem placa de vídeo, cada conta diferente custa a preparar: a tábua usa a mesma dos livros, com a cor clareada para dar no mesmo tom.
+    if (plain) return new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(1.5), map: load(figure, { srgb: true }), roughness });
+    return tweak(new THREE.MeshStandardMaterial({ color, map: load(figure, { srgb: true }), roughness, bumpMap: load(figure), bumpScale: 0.9 }), 'madeira', 'map_fragment', RICH);
   });
 }
 /** Parede de reboco. O mesmo material serve a todos os ambientes: só a cor e o relevo mudam. */
 export function wallOf({ color, bump }, plain) {
-  const m = once(`parede ${plain}`, () => new THREE.MeshStandardMaterial({ roughness: 0.96, ...(plain ? {} : { bumpMap: load(reboco) }) }));
-  m.color.set(color); m.bumpScale = bump * 1.6;
+  const m = once(`parede ${plain}`, () => (plain ? new THREE.MeshStandardMaterial({ roughness: 0.96 }) : tweak(new THREE.MeshStandardMaterial({ roughness: 0.94, bumpMap: load(reboco) }), 'parede', 'color_fragment', AGED)));
+  m.color.set(color); m.bumpScale = bump * 2.6;
   return m;
 }
 export const weave = () => load(trama, { repeat: [1.5, 1.5] });
 /** O pano da capa da frente, na medida da textura da capa. */
 export const cover = () => once('pano da capa', () => { const t = load(trama).clone(); t.repeat.set(3, 4.4); return t; });
 export const grain = () => load(couro, { repeat: [1.9, 1.9] });
+/** Pedra polida, para o apoio de livros e o pé da luminária. Quem usa descarta. */
+export const marble = (color = '#d8d0c4', roughness = 0.42) => new THREE.MeshStandardMaterial({ map: load(pedra, { srgb: true }), color, roughness });
 /** Folhas vistas de lado. */
-export const leaves = () => once('folhas', () => new THREE.MeshStandardMaterial({ map: load(folhas, { srgb: true }), roughness: 0.96 }));
+export const leaves = () => once('folhas', () => new THREE.MeshStandardMaterial({ map: load(folhas, { srgb: true }), color: '#fff1d6', roughness: 0.96 }));
 /** A sombra dos caixilhos de uma janela, já desfocada pela distância. */
 export const windowLight = () => once('janela', () => {
   const c = document.createElement('canvas'); c.width = c.height = 256;

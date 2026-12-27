@@ -3,10 +3,10 @@
 // `dome`: a luz do ambiente, que vem de todos os lados e desenha a oclusão entre os livros.
 export const ROOMS = {
   study: {
-    name: 'The Study', told: 'Parede escura, nogueira e um ponto de luz quente', ui: 'escuro', wood: 'walnut', paper: '#5a5a59',
-    wall: { color: '#7c7d7d', bump: 0.6 }, swatch: ['#55514c', '#8a6f58', '#f1dcbd'],
-    key: { color: '#fff8f0', power: 1.95, from: [7, 9, 12], size: 2 }, dome: { sky: '#eef1f6', ground: '#c9c8c6', power: 0.72 },
-    lamp: 1, exposure: 1, vignette: 0.3, things: ['lamp', 'bookend'],
+    name: 'The Study', told: 'Parede escura, nogueira e um ponto de luz quente', ui: 'escuro', wood: 'walnut', paper: '#4a4640',
+    wall: { color: '#7d7a74', bump: 0.6 }, swatch: ['#55514c', '#8a6f58', '#f1dcbd'],
+    key: { color: '#f2ede8', power: 1.5, from: [8, 9, 10], size: 2.3 }, dome: { sky: '#d3def0', ground: '#c9b79f', power: 0.36 },
+    lamp: 1, exposure: 1.2, vignette: 0.42, things: ['lamp', 'bookend'],
   },
   morning: {
     name: 'Morning Light', told: 'Madeira clara e o sol pela janela', ui: 'claro', wood: 'oak', paper: '#dcd9d2',
@@ -15,10 +15,10 @@ export const ROOMS = {
     lamp: 0.3, exposure: 0.96, vignette: 0.08, things: ['plant', 'mug'],
   },
   midnight: {
-    name: 'Midnight', told: 'Grafite e uma luz só', ui: 'escuro', wood: 'ebony', paper: '#34373b',
+    name: 'Midnight', told: 'Grafite e uma luz só', ui: 'escuro', wood: 'ebony', paper: '#35383c',
     wall: { color: '#555b63', bump: 0.5 }, swatch: ['#2b2e32', '#4a4541', '#efe0c8'],
-    key: { color: '#fff6ec', power: 980, from: [1.8, 10, 10], size: 1, cone: 0.5 }, dome: { sky: '#d3dcea', ground: '#a9adb3', power: 0.68 },
-    lamp: 0.8, exposure: 1.02, vignette: 0.36, things: ['banker'],
+    key: { color: '#fff6ec', power: 640, from: [1.8, 10, 10], size: 0.9, cone: 0.5 }, dome: { sky: '#c3d2ea', ground: '#a9a59f', power: 0.4 },
+    lamp: 1, exposure: 1.02, vignette: 0.36, things: ['banker'],
   },
   archive: {
     name: 'The Archive', told: 'Cinza de pedra, luz de museu', ui: 'claro', wood: 'natural', paper: '#c3c2bb',
