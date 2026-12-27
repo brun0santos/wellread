@@ -160,7 +160,10 @@ export function immersive({ caption, label, press, open, menu, erase, details, c
     if (plan.bays.length > 1) leaf(Math.sign(by)); else go(index + Math.sign(by));
   }, { passive: false });
   let grip = null, dragged = false, readyOne = null;
-  stage.addEventListener('mousedown', (e) => { if (!e.button) { e.preventDefault(); stage.focus({ preventScroll: true }); } });
+  stage.addEventListener('mousedown', (e) => { stage.classList.remove('tabbed'); if (!e.button) { e.preventDefault(); stage.focus({ preventScroll: true }); } });
+  // A moldura de foco é só para quem chega pela tecla Tab: com o mouse ela apareceria do nada.
+  stage.addEventListener('keyup', (e) => { if (e.key === 'Tab' && e.target === stage) stage.classList.add('tabbed'); });
+  stage.addEventListener('blur', () => stage.classList.remove('tabbed'));
   stage.addEventListener('pointerdown', (e) => { if (!e.button && e.isPrimary && plan) grip = { id: e.pointerId, x: e.clientX, from: bayOf[index] * plan.pitch, moved: false }; });
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerId !== grip?.id) return;

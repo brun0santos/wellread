@@ -8,7 +8,7 @@
 .theatre canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; } .theatre canvas[hidden] { display: none; }
 /* Um centésimo, e não zero: o navegador já prepara a camada, e a primeira aparição não engasga. */
 .theatre .scene { opacity: .01; will-change: opacity; } .theatre .scene.here { opacity: 1; }
-.theatre:focus-visible::after { content: ''; position: absolute; inset: var(--head, 0) .5rem .5rem; border: 2px solid var(--accent); border-radius: var(--r-m); pointer-events: none; }
+.theatre.tabbed:focus-visible::after { content: ''; position: absolute; inset: var(--head, 0) .5rem .5rem; border: 2px solid var(--accent); border-radius: var(--r-m); pointer-events: none; }
 
 /* ---------- página de rosto ---------- */
 .title-page { position: absolute; left: var(--at, var(--page)); top: var(--row, 50%); translate: 0 -50%; width: var(--wide, 24rem); display: grid; justify-items: start; pointer-events: none; }
