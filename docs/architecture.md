@@ -69,7 +69,7 @@ Files marked "no DOM" hold only calculations, and most are covered by unit tests
 
 ### Styles
 
-`src/styles/tokens.css` defines colours, type, spacing, corners, shadow and motion. `data-theme` sets the surroundings (Suave, Claro or Escuro) and `data-tint` sets the paper. Components use only these variables, never a loose colour. `base.css` has the shared controls, and each other file covers the part of the app it is named after.
+`src/styles/tokens.css` defines colours, type, spacing, corners, shadow and motion. `data-theme` sets the surroundings (Suave, Claro or Escuro) and `data-tint` sets the paper. Components use only these variables, never a loose colour. The shelf, the spines and the wall behind them get their wood grain, cloth and plaster from three textures of the immersive room (`--grain`, `--weave` and `--plaster`), in grey, so the theme and the book still choose the colour. `base.css` has the shared controls, and each other file covers the part of the app it is named after.
 
 ### Scripts
 
@@ -113,6 +113,9 @@ The rest is downloaded with three.js only when the room is used: `engine.js` (bo
 - **Never empty.** The caption and controls come first, then the picture of the last visit or a simple drawing of the shelf, then the 3D. The other views work while it loads and do not request it.
 - **Picture of the shelf.** The last scene at rest is saved in `clareia-capas`. It is used only for the same collection, window size, room and chosen book, and removing a book deletes it. Raise `DRAWING` in `view.js` when the look of the room changes.
 - **Cover colours.** Only highlights are compressed, in the final frame (`print`, in `stage.js`). Midtones stay close to the original.
+- **Materials.** `tweak` (`matter.js`) adjusts the standard shader: warmer dark grain in the wood, faint stains on the wall, and lampshades that darken towards their edges. What is brighter than white spreads as a soft halo (`smear`, in `stage.js`).
+- **Focus.** While the still scene is refined, each frame also looks from a different point of the lens (`LENS`), so only the plane of the spines is perfectly sharp. The low quality level skips this, the halo and the extra lamp light.
+- **Brass.** Metal is almost only reflection, so the lamps get their own reflected surroundings (`mirror` in `stage.js`): the lit shade, the board, the wall and a dark room with a window. Turned parts carry darker recesses as vertex colours (`turned` in `things.js`).
 - **Memory.** Only the visible section and its neighbours exist. The others' textures and geometry are discarded.
 - **Automatic quality.** It starts at balanced or at the level saved on the last visit. It drops if motion stutters, and moves to high on the next visit if the graphics card has room to spare.
 - **Without WebGL**, or if the graphics card fails, the gallery takes over and the reader's choice stays saved.
