@@ -300,7 +300,7 @@ export function makeEngine(canvas, { room: set, calm, found, lost, shown, gauged
     raise, depart, redress,
     relight() { if (plan) scene.relight({ ...set(), level: level() }); },
     /** O escolhido e o que está sob o ponteiro mudaram. */
-    choose(i) { index = i; const b = plan.bays.findIndex((bay) => bay.items.some((it) => it.i === i)); goalX = b * plan.pitch; near(); settle(); },
+    choose(i) { index = i; if (!plan) return; /* a sala ainda vai ser montada, já com este livro */ const b = plan.bays.findIndex((bay) => bay.items.some((it) => it.i === i)); goalX = b * plan.pitch; near(); settle(); },
     hover(i) { if (over !== i) { over = i; settle(); } },
     walk(x) { goalX = x; scene.again(); }, get goal() { return goalX; },
     forgetGauge() { auto = null; scene.retime(); },
