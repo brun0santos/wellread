@@ -23,6 +23,12 @@
   --mark-thick: var(--text); --mark-thin: var(--accent);
   /* Capa dura do livro: matiz tirado da capa do PDF por reader.js; sem cor clara, fica o neutro. */
   --cloth-h: 75; --cloth-c: .028;
+  /* Matéria da estante: as mesmas texturas da sala imersiva, em cinza; a cor vem de quem as usa (--sap aquece a madeira). A luz chega do alto, à esquerda. */
+  --grain: url('../room/matter/madeira-fina.webp'); --weave: url('../room/matter/trama.webp'); --plaster: url('../room/matter/reboco.webp');
+  /* A lombada: quina, sulco da dobra, dorso arredondado, e a base que escurece perto da madeira. */
+  --bind: linear-gradient(rgb(255 250 240 / .16), transparent .375rem, transparent 62%, rgb(24 17 8 / .3)),
+    linear-gradient(90deg, rgb(20 14 6 / .42), rgb(20 14 6 / .1) .125rem, rgb(20 14 6 / .26) .25rem, rgb(255 250 240 / .1) .375rem, transparent .75rem, transparent calc(100% - .75rem), rgb(20 14 6 / .1) calc(100% - .375rem), rgb(20 14 6 / .36) calc(100% - .25rem), rgb(20 14 6 / .2) calc(100% - .125rem), rgb(20 14 6 / .52)),
+    linear-gradient(90deg, rgb(20 14 6 / .3), transparent 18%, rgb(255 250 240 / .2) 27%, transparent 44%, rgb(20 14 6 / .1) 70%, rgb(20 14 6 / .42));
   /* Leitura: escritos por settings.js e reader.js. A luz (lamp.js) reescreve as cores enquanto um livro está aberto. */
   --y: 45vh; --side: 0rem; --lead: 0rem;
 }
@@ -58,7 +64,7 @@
   --text: #37322a; --muted: #5e5648; --alcove: #d8cebd; --alcove-lip: #c9bda8; --accent: #766449; --accent-hover: #64543c; --on-accent: #fdfaf3; --tone: #ddd3c3;
   --danger: #8f3d2d; --inverse: #3d372e; --on-inverse: #f5efe3;
   --cover: #f6efe1; --edge-a: #e4dac8; --edge-b: #c8bda8; --edge-c: #f2ead9; --board-l: .66;
-  --wood: #b99b78; --wood-light: #cdb393; --wood-dark: #9a7d5c; --leaf: #7f8768; --clay: #a98468;
+  --wood: #b99b78; --sap: #d9a267; --sun: rgb(255 248 230 / .5); --dusk: rgb(66 50 30 / .2); --thrown: rgb(66 50 30 / .34); --wood-light: #cdb393; --wood-dark: #9a7d5c; --leaf: #7f8768; --clay: #a98468;
   --case-pena: #55493c; --case-lapis: #b08a60; --case-marca: #7c7160; --case-borracha: #9c8c75;
   --contact: rgb(66 50 30 / .32); --drop: rgb(66 50 30 / .18); --lift: 0 1px 2px rgb(66 50 30 / .1), 0 8px 24px -4px rgb(66 50 30 / .16), 0 0 0 1px rgb(66 50 30 / .08); color-scheme: light;
 }
@@ -68,7 +74,7 @@
   --text: #302d28; --muted: #5f5a50; --alcove: #e1dbce; --alcove-lip: #d2cabb; --accent: #736347; --accent-hover: #615339; --on-accent: #fdfcf8; --tone: #e5dfd3;
   --danger: #943c2d; --inverse: #37332d; --on-inverse: #f8f5ee;
   --cover: #fdfcf8; --edge-a: #e9e5db; --edge-b: #cdc7bb; --edge-c: #f7f4ed; --board-l: .72;
-  --wood: #c8ad8a; --wood-light: #dcc6a8; --wood-dark: #a98d69; --leaf: #87906f; --clay: #b8957a;
+  --wood: #c8ad8a; --sap: #e3b57d; --sun: rgb(255 253 246 / .7); --dusk: rgb(56 45 30 / .15); --thrown: rgb(56 45 30 / .28); --wood-light: #dcc6a8; --wood-dark: #a98d69; --leaf: #87906f; --clay: #b8957a;
   --case-pena: #55493c; --case-lapis: #b6916a; --case-marca: #857a69; --case-borracha: #a5967f;
   --contact: rgb(56 45 30 / .28); --drop: rgb(56 45 30 / .14); --lift: 0 1px 2px rgb(56 45 30 / .08), 0 8px 24px -4px rgb(56 45 30 / .14), 0 0 0 1px rgb(56 45 30 / .07); color-scheme: light;
 }
@@ -78,7 +84,7 @@
   --text: #e7dfd0; --muted: #bbb6ab; --alcove: #1d1c18; --alcove-lip: #2f2c25; --accent: #cdbb9c; --accent-hover: #dccbae; --on-accent: #26231d; --tone: #4a473d;
   --danger: #e6a797; --inverse: #e7dfd0; --on-inverse: #252522;
   --cover: #d8cfbf; --edge-a: #a69d8d; --edge-b: #6e685c; --edge-c: #b9b0a0; --board-l: .42;
-  --wood: #5e4a36; --wood-light: #7a6248; --wood-dark: #413325; --leaf: #6f775b; --clay: #7d6350;
+  --wood: #5e4a36; --sap: #7d552f; --sun: rgb(255 214 150 / .05); --dusk: rgb(0 0 0 / .4); --thrown: rgb(0 0 0 / .6); --wood-light: #7a6248; --wood-dark: #413325; --leaf: #6f775b; --clay: #7d6350;
   --case-pena: #8b7a65; --case-lapis: #a98259; --case-marca: #8f8472; --case-borracha: #a19179;
   --contact: rgb(0 0 0 / .58); --drop: rgb(0 0 0 / .34); --lift: 0 1px 2px rgb(0 0 0 / .3), 0 10px 28px -4px rgb(0 0 0 / .42), 0 0 0 1px #45443d; color-scheme: dark;
 }
@@ -88,8 +94,9 @@
   --text: #fff; --muted: #fff; --alcove: #000; --alcove-lip: #8a8a8a; --accent: #ffee58; --accent-hover: #fff59d; --on-accent: #000; --tone: #3a3a3a;
   --danger: #ffb9a8; --inverse: #fff; --on-inverse: #000;
   --cover: #d8cfbf; --edge-a: #a69d8d; --edge-b: #6e685c; --edge-c: #b9b0a0; --board-l: .3; --cloth-c: 0;
-  --wood: #6b6b6b; --wood-light: #fff; --wood-dark: #444; --leaf: #8b957a; --clay: #8f7461;
+  --wood: #6b6b6b; --sap: #7a7a7a; --wood-light: #a6a6a6; --wood-dark: #444; --leaf: #8b957a; --clay: #8f7461;
   --case-pena: #8b7a65; --case-lapis: #a98259; --case-marca: #8f8472; --case-borracha: #a19179;
+  --grain: none; --weave: none; --plaster: none; --sun: transparent; --dusk: transparent; --thrown: transparent;
   --contact: transparent; --drop: transparent; --lift: 0 0 0 1px #fff; color-scheme: dark;
 }
 /* A mesa atrás do texto. */
