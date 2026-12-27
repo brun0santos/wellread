@@ -6,7 +6,7 @@ import * as covers from '../covers.js';
 import { dyed, coloursOf } from '../spines.js';
 import { settled, clothOf } from '../volume.js';
 import { pose, bulk } from './plan.js';
-import { onMatter, matterReady, leaves, soot, forget } from './matter.js';
+import { onMatter, matterReady, cover, leaves, soot, forget } from './matter.js';
 import { makeStage } from './stage.js';
 import { shell, blockSize, castSize, bandSize, block, plainBook, plate, binding, blank, spineArt, letters } from './tome.js';
 
@@ -43,7 +43,7 @@ export function makeEngine(canvas, { room: set, calm, found, lost, shown, gauged
   function tomeOf(d, k) {
     const m = bulk(d), group = new THREE.Group(), body = new THREE.Mesh(shell(m), binding(d, m, guessed(d), plain()));
     body.receiveShadow = true; group.add(body);
-    const front = new THREE.Mesh(plate(m), new THREE.MeshStandardMaterial({ map: blank(), roughness: 0.78 })); front.receiveShadow = true; front.visible = false; group.add(front);
+    const front = new THREE.Mesh(plate(m), new THREE.MeshStandardMaterial({ map: blank(), roughness: 0.6, ...(plain() ? {} : { bumpMap: cover(), bumpScale: 0.6 }) })); front.receiveShadow = true; front.visible = false; group.add(front);
     const t = { d, m, k, group, body, front, now: null, goal: null, v: {}, cover: 0, inked: false, sizes: [blockSize(m), castSize(m), bandSize(m)] };
     group.userData.tome = t;
     dyed(d, () => alive(t), found).then(async (c) => { await lettered; if (alive(t)) { chores.push(() => alive(t) && ink(t, c)); scene.again(); } });

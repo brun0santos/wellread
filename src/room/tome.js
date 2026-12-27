@@ -1,5 +1,6 @@
 // O livro como objeto: capa dura dobrada em volta das folhas, lombada curva, vinco e bordas arredondadas.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { weave, grain, leaves } from './matter.js';
 import { hash } from '../rows.js';
 import { hinge } from './plan.js';
@@ -9,7 +10,7 @@ const TH = 0.034; // espessura do papelão
 const ART = 0.9; // parte da textura que é a lombada; o resto é tecido liso, para as capas
 
 /** Varre um retângulo de cantos redondos ao longo de um caminho visto de cima. Pontos: { x, z, nx, nz, u }. */
-function sweep(path, h, len) {
+function sweep(path, h, { from = 0, total = h, out = 0 } = {}) {
   const r = Math.min(0.013, TH / 2), loop = [];
   for (const [cx, cy, a0] of [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]]) for (const da of [0, 45, 90]) {
     const a = ((a0 + da) * Math.PI) / 180;
@@ -18,14 +19,14 @@ function sweep(path, h, len) {
   const pos = [], nor = [], uv = [], uv1 = [], idx = [], K = loop.length;
   for (const p of path) for (let k = 0; k <= K; k++) {
     const q = loop[k % K], outer = p.u !== null && q.an > 0.5;
-    pos.push(p.x + p.nx * q.n, q.y, p.z + p.nz * q.n); nor.push(p.nx * q.an, q.ay, p.nz * q.an);
-    uv.push(outer ? p.u * ART : 0.96, q.y / h); uv1.push(p.s, q.y);
+    pos.push(p.x + p.nx * (q.n + out), from + q.y, p.z + p.nz * (q.n + out)); nor.push(p.nx * q.an, q.ay, p.nz * q.an);
+    uv.push(outer ? p.u * ART : 0.96, (from + q.y) / total); uv1.push(p.s, from + q.y);
   }
   for (let i = 0; i < path.length - 1; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
   // Pontas: as bordas da frente das capas.
   for (const [i, flip] of [[0, false], [path.length - 1, true]]) {
     const p = path[i], base = pos.length / 3, dir = flip ? -1 : 1;
-    for (const q of loop) { pos.push(p.x + p.nx * q.n, q.y, p.z + p.nz * q.n); nor.push(0, 0, -1 * (p.end || dir * 1)); uv.push(0.96, q.y / h); uv1.push(p.s, q.y); }
+    for (const q of loop) { pos.push(p.x + p.nx * (q.n + out), from + q.y, p.z + p.nz * (q.n + out)); nor.push(0, 0, -1 * (p.end || dir * 1)); uv.push(0.96, (from + q.y) / total); uv1.push(p.s, from + q.y); }
     for (let k = 1; k < K - 1; k++) idx.push(...(flip ? [base, base + k, base + k + 1] : [base, base + k + 1, base + k]));
   }
   const g = new THREE.BufferGeometry();
@@ -34,6 +35,8 @@ function sweep(path, h, len) {
   g.setIndex(idx);
   return g;
 }
+/** Os volumes de couro são costurados em cordões, que fazem relevo na lombada. Alturas a partir da base, em relação ao livro. */
+const leathery = (m) => m.t > 0.46, CORDS = [0.075, 0.175, 0.825, 0.925], CORD = 0.05;
 export const bulge = (t) => Math.min(0.11, t * 0.3);
 /** `part`: 'all', ou 'body' (sem a capa da frente) e 'front' para o livro que vai se abrir. Centro na base; a lombada olha para +z e a capa para +x. */
 export function shell({ t, h, w }, part = 'all') {
@@ -52,7 +55,11 @@ export function shell({ t, h, w }, part = 'all') {
     if (i) s += Math.hypot(px - raw[i - 1][0], pz - raw[i - 1][1]);
     return { x: px, z: pz, nx: dz / l, nz: -dx / l, u, s, end: 1 };
   });
-  return sweep(path, h);
+  const book = sweep(path, h), spine = path.filter((p) => p.u > 0.03 && p.u < 0.97); // sem as beiradas, para não encostar no vizinho
+  if (part === 'front' || !leathery({ t })) return book;
+  const parts = [book, ...CORDS.map((v) => sweep(spine, CORD, { from: v * h - CORD / 2, total: h, out: TH * 0.55 }))], whole = mergeGeometries(parts);
+  for (const g of parts) g.dispose();
+  return whole;
 }
 /** O livro sem detalhes, em tamanho 1: é ele que faz a sombra de todos, num desenho só por luz. */
 export const plainBook = once(() => {
@@ -99,11 +106,12 @@ export function spineArt(d, { t, h }, c, scale = 1) {
   // Filetes: cinco desenhos, sempre discretos.
   const style = seed % 5, bar = (y, k) => x.fillRect(0, y * H, art, Math.max(1, k * H));
   x.fillStyle = c.second;
-  if (style === 0) { bar(0.045, 0.004); bar(0.057, 0.0016); bar(0.942, 0.0016); bar(0.95, 0.004); }
+  if (leathery({ t })) for (const v of CORDS) for (const s of [-1, 1]) bar(1 - v + s * (CORD / h / 2 + 0.009) - 0.0012, 0.0024); // um filete dourado de cada lado do cordão
+  else if (style === 0) { bar(0.045, 0.004); bar(0.057, 0.0016); bar(0.942, 0.0016); bar(0.95, 0.004); }
   else if (style === 1) { bar(0.05, 0.022); bar(0.93, 0.022); }
   else if (style === 2) { for (const y of [0.05, 0.075, 0.925, 0.95]) bar(y, 0.0032); }
   else if (style === 3) { x.globalAlpha = 0.9; bar(0, 0.075); x.globalAlpha = 1; }
-  const top = style === 3 ? 0.11 : style === 2 ? 0.1 : 0.095, room = (0.905 - top) * H;
+  const top = leathery({ t }) ? 0.225 : style === 3 ? 0.11 : style === 2 ? 0.1 : 0.095, room = ((leathery({ t }) ? 0.775 : 0.905) - top) * H;
   x.save();
   x.translate(art / 2, top * H); x.rotate(Math.PI / 2);
   x.fillStyle = c.ink; x.textBaseline = 'middle';
@@ -124,6 +132,12 @@ export function spineArt(d, { t, h }, c, scale = 1) {
   said.forEach((l, k) => x.fillText(l, 0, (k - (said.length - 1) / 2) * size * 1.06 + size * 0.04));
   if (nameW) { x.font = `italic 450 ${Math.min(max * 0.62, H * 0.046)}px ${FACE}`; x.textAlign = 'right'; x.fillText(name, room, H * 0.002); }
   x.restore();
+  // O tempo: manchas largas que mudam o tom do pano, e pontinhos de uso.
+  let s = seed || 1; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) { const r = art * (0.3 + rnd() * 0.7), cx = rnd() * art, cy = rnd() * H, g = x.createRadialGradient(cx, cy, 0, cx, cy, r), tone = i % 2 ? '255 240 214' : '22 14 6'; g.addColorStop(0, `rgb(${tone} / ${0.03 + rnd() * 0.05})`); g.addColorStop(1, `rgb(${tone} / 0)`); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+  for (let i = 0; i < 70; i++) { x.fillStyle = `rgb(${i % 3 ? '255 244 224' : '20 12 5'} / ${rnd() * 0.1})`; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2 * scale, 1 + rnd() * 3 * scale); }
+  // Quinas roídas: a tinta sai primeiro no alto, na base e ao longo dos vincos.
+  for (let i = 0; i < 150; i++) { const end = i % 3, k = rnd() ** 3; x.fillStyle = `rgb(238 222 196 / ${0.1 + rnd() * 0.3})`; if (end < 2) x.fillRect(rnd() * art, end ? H - 1 - k * H * 0.014 : k * H * 0.014, 2 + rnd() * 9 * scale, 1 + rnd() * scale); else x.fillRect((i % 2 ? 0.05 : 0.95) * art + (rnd() - 0.5) * art * 0.03, rnd() * H, 1, 3 + rnd() * 26 * scale); }
   // A curva da lombada e o vinco: as beiradas recebem um pouco menos de luz, as pontas são mais gastas.
   const curve = x.createLinearGradient(0, 0, art, 0);
   for (const [at, v] of [[0, 0.3], [0.07, 0.1], [0.24, 0], [0.76, 0], [0.93, 0.1], [1, 0.3]]) curve.addColorStop(at, `rgb(0 0 0 / ${v})`);
@@ -137,8 +151,8 @@ export function spineArt(d, { t, h }, c, scale = 1) {
 }
 /** Encadernação: a maioria em tecido, os volumes grossos em couro fosco, alguns em papel. `plain`: sem relevo. */
 export function binding(d, m, color, plain) {
-  const kind = m.t > 0.46 ? 'leather' : hash(`${d.id}e`) % 3 ? 'cloth' : 'paper', mat = new THREE.MeshStandardMaterial({ map: blank(), color, roughness: { leather: 0.78, cloth: 0.96, paper: 0.86 }[kind] });
-  if (!plain) { mat.bumpMap = kind === 'leather' ? grain() : weave(); mat.bumpMap.channel = 1; mat.bumpScale = { leather: 0.22, cloth: 0.3, paper: 0.05 }[kind]; }
+  const kind = leathery(m) ? 'leather' : hash(`${d.id}e`) % 3 ? 'cloth' : 'paper', mat = new THREE.MeshStandardMaterial({ map: blank(), color, roughness: { leather: 0.46, cloth: 0.84, paper: 0.58 }[kind] });
+  if (!plain) { mat.bumpMap = kind === 'leather' ? grain() : weave(); mat.bumpMap.channel = 1; mat.bumpScale = { leather: 0.7, cloth: 0.95, paper: 0.12 }[kind]; }
   return mat;
 }
 /** Uma textura branca: o material já nasce com lugar para o desenho e não precisa ser recompilado quando ele chega. */

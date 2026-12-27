@@ -43,7 +43,7 @@ export function immersive({ caption, label, press, open, menu, erase, details, c
   }
   /* Enquanto o 3D é montado, mostra-se a foto da estante guardada na última visita (covers.js) ou, sem ela, o desenho simples.
      Atrás da foto, a cena espera a luz se firmar: a troca não se nota. Qualquer gesto adianta a troca. */
-  const DRAWING = 1; // sobe quando a aparência da sala muda: as fotos antigas deixam de valer
+  const DRAWING = 2; // sobe quando a aparência da sala muda: as fotos antigas deixam de valer
   let pictured = '', waiting = false, stirred = false, asking = '', later = 0, kept = '', first = null; // first: a resposta do primeiro pedido de foto
   function sign() {
     const { gauge, motion, ...look } = set();

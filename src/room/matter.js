@@ -46,6 +46,8 @@ export function wallOf({ color, bump }, plain) {
   return m;
 }
 export const weave = () => load(trama, { repeat: [1.5, 1.5] });
+/** O pano da capa da frente, na medida da textura da capa. */
+export const cover = () => once('pano da capa', () => { const t = load(trama).clone(); t.repeat.set(3, 4.4); return t; });
 export const grain = () => load(couro, { repeat: [1.9, 1.9] });
 /** Folhas vistas de lado. */
 export const leaves = () => once('folhas', () => new THREE.MeshStandardMaterial({ map: load(folhas, { srgb: true }), roughness: 0.96 }));

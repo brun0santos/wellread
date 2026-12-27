@@ -3,7 +3,7 @@
 import { hash, ratio } from '../rows.js';
 
 export const FEW = 6; // até aqui os livros ficam de pé mostrando a capa
-export const STEP = 2.92, BOARD = 0.11; // altura de uma prateleira e da tábua
+export const STEP = 2.92, BOARD = 0.17; // altura de uma prateleira e da tábua
 export const BACK = -0.98, FRONT = 0.98; // da parede à borda da tábua
 export const NOOK = 1.5; // lugar de um objeto ao lado dos livros
 export const FOV = 17, Z = 0.55; // campo de visão e plano que a câmera enquadra
@@ -92,7 +92,7 @@ export function furnish(books, { aspect, low = aspect, narrow = false, column = 
             }
           }
           if (line.length && (x + m.t > most || x + m.t / 2 > target)) break;
-          line.push({ i: k, x: x + m.t / 2, y, z: ((hash(books[k].id) % 7) - 3) * 0.012, a: 0, tilt: 0 });
+          line.push({ i: k, x: x + m.t / 2, y, z: ((hash(books[k].id) % 7) - 5) * 0.02, a: 0, tilt: 0 });
           x += m.t + 0.012;
           k++;
         }
